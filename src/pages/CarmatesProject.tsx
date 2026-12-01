@@ -149,6 +149,17 @@ const CarmatesProject = () => {
         </a>
       </section>
 
+      <div className="mb-16">
+        <a
+          href="https://devpost.com/software/carmates"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90 hover:scale-105 transition-all"
+        >
+          View on Devpost →
+        </a>
+      </div>
+
     </ProjectPage>
   );
 };
