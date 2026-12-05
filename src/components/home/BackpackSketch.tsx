@@ -106,6 +106,8 @@ const BackpackSketch = () => (
       <circle cx="392" cy="69" r="3" />
       <circle cx="392" cy="118" r="3" />
     </g>
+    <path d="M60 25v10m-5-5h10" stroke="currentColor" strokeWidth="0.8"
+      className="constellation-glimmer" style={{ "--delay": "4s" } as CSSProperties} />
     <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
   </svg>
 );

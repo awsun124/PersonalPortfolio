@@ -261,8 +261,11 @@
 }
 
 .constellation-glimmer {
-  animation: twinkle 5s ease-in-out 3s infinite both;
+  pointer-events: none;
+  animation: twinkle 12s ease-in-out var(--delay, 3s) infinite both;
 }
+
+.constellation-glimmer[data-bright="true"] { --glimmer-opacity: .9; }
 
 /* Each cue gets a short turn in the same nine-second cycle. */
 .constellation-idle-cue {
@@ -288,7 +291,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .constellation-idle-cue { display: none; }
+  .constellation-idle-cue, .constellation-glimmer { display: none; }
 }
 
 @keyframes connectStars {
@@ -297,8 +300,8 @@
 }
 
 @keyframes twinkle {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 0.65; }
+  0%, 13%, 100% { opacity: 0; }
+  6% { opacity: var(--glimmer-opacity, .65); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -332,14 +335,15 @@
 }
 
 .basketball-art {
-  transition: color 180ms ease;
+  color: rgb(var(--accent));
+  transition: filter 180ms ease;
 }
 
 .basketball-label { color: rgb(var(--accent)); }
 
 .basketball-link:hover .basketball-art,
 .basketball-link:focus-visible .basketball-art {
-  color: rgb(var(--accent));
+  filter: drop-shadow(0 0 2px rgb(var(--accent) / .35));
 }
 
 .basketball-link:focus-visible .basketball-hit {
