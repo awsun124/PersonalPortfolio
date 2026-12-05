@@ -49,7 +49,7 @@ const CourtsideLineup = () => {
     <main className="lineup-page">
       <nav className="lineup-nav" aria-label="Courtside links">
         <Link to="/" viewTransition><ArrowLeft size={16} /> Portfolio</Link>
-        <Link to="/project/courtside-agent" viewTransition>Courtside project <ArrowUpRight size={16} /></Link>
+        <Link to="/project/courtside-agent" viewTransition>More from Courtside <ArrowUpRight size={16} /></Link>
       </nav>
       <header className="lineup-intro">
         <p className="lineup-kicker">Courtside · {season}</p>
@@ -86,7 +86,7 @@ const CourtsideLineup = () => {
               const status = selected ? "Drafted" : lineup.length === lineupSize ? "Lineup full" : blocked ? "Over draft budget" : undefined;
               return (
                 <button key={player.id} type="button" className="lineup-player" disabled={blocked} onClick={() => addPlayer(player)}>
-                  <span><strong>{player.name}</strong><small>{player.team}{player.skills[role.id] >= 115 && ` · ${role.role}`}{status && ` · ${status}`}</small></span>
+                  <span><strong>{player.name}</strong><small>{player.team}{player.skills[role.id] >= 115 && ` · ${role.role}`}{status && ` · ${status}`}</small><small>{player.pointsPerGame} PPG · {player.minutesPerGame} MPG · {player.gamesPlayed} games</small></span>
                   <span className="lineup-price">{player.cost}{!blocked && <Plus size={15} aria-hidden="true" />}</span>
                 </button>
               );
@@ -179,7 +179,7 @@ const CourtsideLineup = () => {
               <div className="lineup-axis"><span>0 wins</span><span>41</span><span>82 wins</span></div>
             </div>
           </div>
-          <p className="lineup-projection-note">The projection combines your starters’ box-score production, opponents’ scoring margins, and home-court advantage. Every lineup gets the same league-average bench.</p>
+          <p className="lineup-projection-note">The projection uses your starters’ production and minutes, opponents’ scoring margins, and home-court advantage. Every lineup gets the same league-average bench.</p>
           <div className="lineup-matchups"><h3>Toughest opponents</h3>{result.toughest.map((team) =>
             <p key={team.name}><span>{team.name}</span><strong>{Math.round(100 * team.chance)}% win chance</strong></p>
           )}</div>
@@ -189,8 +189,8 @@ const CourtsideLineup = () => {
 
       <details className="lineup-method">
         <summary>How the projection works</summary>
-        <p>The player pool and opponent ratings use a {season} ESPN box-score and results snapshot through {snapshotDate}. Draft credits are based on box-score production. Each starter plays 34 minutes, league-average reserves fill the bench, and the schedule pairs you with all 30 teams.</p>
-        <p>The lineup profile compares your players’ per-minute box-score rates to the NBA average. Shot blocking tracks blocks, one part of defense. The season projection uses box-score value for your lineup and scoring margins for opponents. The win range describes variation across games at those ratings. Chemistry, injuries, and model uncertainty are outside the estimate.</p>
+        <p>The player pool and opponent ratings use a {season} ESPN box-score and results snapshot through {snapshotDate}. Draft prices use scoring efficiency, assists, rebounds, defensive box-score stats, and minutes. Prior-season performance helps stabilize short samples when available. Each starter plays 34 minutes, league-average reserves fill the bench, and the schedule pairs you with all 30 teams.</p>
+        <p>The lineup profile compares your players’ per-minute box-score rates to the NBA average. Shot blocking tracks blocks, one part of defense. The season projection gives more weight to production players have shown in regular minutes. The lineup profile is descriptive. The win range describes variation across games at those ratings. Chemistry, injuries, and model uncertainty are outside the estimate.</p>
       </details>
     </main>
   );
