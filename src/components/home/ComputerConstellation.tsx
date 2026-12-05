@@ -1,5 +1,7 @@
 import { useId, useState, type CSSProperties } from "react";
 
+import { Link } from "react-router-dom";
+
 type Constellation = {
   points: string;
   detail?: boolean;
@@ -77,6 +79,34 @@ const chairBase: Constellation[] = [
 const figureOutline = "275,255 262,238 255,216 259,192 276,175 303,168 328,173 349,187 358,211 351,237 337,255 331,247 330,268 365,280 388,303 411,336 465,342 470,352 455,361 402,356 371,328 366,350 371,390 253,390 253,368 257,349 251,326 227,357 199,366 182,352 189,342 212,335 230,303 251,279 284,268 282,247";
 const chairOutline = "235,361 271,369 309,372 352,369 390,361 382,403 374,451 346,463 308,469 269,464 245,451";
 
+const basketballLines = [
+  "M420 61a25 25 0 1 0 0 50 25 25 0 0 0 0-50",
+  "M398 74c12-3 26 4 35 13 4 4 8 6 11 6",
+  "M396 90c17-4 31-3 48 3",
+  "M400 102c15 3 25-5 34-4 4 0 6 2 7 3",
+  "M413 62c15 7 22 21 20 34-1 7-5 12-9 15",
+  "M395 110q25 8 50 0v5q-25 10-50 0z",
+  "M407 119v7h25v-7",
+  "M412 123h15",
+];
+
+const basketballStars = [
+  [420, 61], [398, 74], [396, 90], [400, 102], [420, 111],
+  [444, 93], [433, 87], [433, 96], [395, 115], [445, 115],
+  [407, 126], [432, 126],
+];
+
+function SceneLabel({ x, y, width, children }: { x: number; y: number; width: number; children: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`} className="scene-label" aria-hidden="true">
+      <rect width={width} height="26" rx="3" className="scene-label-plate" />
+      <text x="9" y="13" dominantBaseline="central">{children}</text>
+      <path d={`M${width - 16} 16l6-6m-5 0h5v5`} className="scene-label-arrow"
+        fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+}
+
 const ComputerConstellation = () => {
   const maskId = useId();
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
@@ -88,8 +118,8 @@ const ComputerConstellation = () => {
   ];
 
   return (
-    <div className="computer-constellation w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
-      <svg viewBox="40 65 560 500" fill="none" className="w-full h-auto">
+    <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
+      <svg viewBox="40 52 560 513" fill="none" className="w-full h-auto">
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
@@ -138,21 +168,21 @@ const ComputerConstellation = () => {
           );
         })}
         {[
-          { id: "projects", label: "view projects ↗", x: 104, y: 84, width: 159, height: 192, labelX: 180, labelY: 248 },
-          { id: "journey", label: "my journey ↗", x: 345, y: 139, width: 204, height: 141, labelX: 454, labelY: 256 },
+          { id: "projects", label: "View projects", x: 104, y: 84, width: 159, height: 192, labelX: 123, labelY: 232, labelWidth: 119 },
+          { id: "journey", label: "My journey", x: 345, y: 139, width: 204, height: 141, labelX: 397, labelY: 233, labelWidth: 103 },
         ].map((monitor) => (
           <a
             key={monitor.id}
             href={`#${monitor.id}`}
-            aria-label={monitor.id === "projects" ? "View projects" : "My journey"}
+            aria-label={monitor.label}
             className="monitor-link"
             onMouseEnter={() => setActiveTarget(monitor.id)}
             onMouseLeave={() => setActiveTarget(null)}
             onFocus={() => setActiveTarget(monitor.id)}
             onBlur={() => setActiveTarget(null)}
           >
-            <rect x={monitor.x} y={monitor.y} width={monitor.width} height={monitor.height} fill="transparent" />
-            <text x={monitor.labelX} y={monitor.labelY} textAnchor="middle" className="monitor-label">{monitor.label}</text>
+            <rect x={monitor.x} y={monitor.y} width={monitor.width} height={monitor.height} fill="transparent" className="monitor-hit" />
+            <SceneLabel x={monitor.labelX} y={monitor.labelY} width={monitor.labelWidth}>{monitor.label}</SceneLabel>
           </a>
         ))}
         <a
@@ -164,9 +194,32 @@ const ComputerConstellation = () => {
           onFocus={() => setActiveTarget("about")}
           onBlur={() => setActiveTarget(null)}
         >
-          <polygon points={figureOutline} fill="transparent" />
-          <text x="306" y="321" textAnchor="middle" className="monitor-label">about me ↗</text>
+          <polygon points={figureOutline} fill="transparent" className="monitor-hit" />
+          <SceneLabel x={257} y={303} width={98}>About me</SceneLabel>
         </a>
+        <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
+          <rect className="basketball-hit" x="383" y="53" width="213" height="77" rx="4" />
+          <g className="basketball-art" aria-hidden="true">
+            {basketballLines.map((path, index) => (
+              <path key={path} d={path} pathLength="1" stroke="currentColor"
+                strokeWidth={index === 0 || index === 5 ? 1.15 : .8}
+                strokeLinecap="round" strokeLinejoin="round" className="constellation-line"
+                style={{ "--delay": `${0.55 + index * .08}s` } as CSSProperties} />
+            ))}
+            {basketballStars.map(([x, y], index) => (
+              <g key={`${x},${y}`} className="constellation-star"
+                style={{ "--delay": `${0.35 + index * .055}s` } as CSSProperties}>
+                <circle cx={x} cy={y} r="4.1" fill="currentColor" opacity=".07" />
+                <circle cx={x} cy={y} r="1.45" fill="currentColor" opacity=".9" />
+              </g>
+            ))}
+          </g>
+          <g className="basketball-label constellation-star" aria-hidden="true"
+            style={{ "--delay": "1.15s" } as CSSProperties}>
+            <path d="M447 87h9" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
+            <SceneLabel x={456} y={74} width={137}>Play lineup game</SceneLabel>
+          </g>
+        </Link>
         <g fill="rgb(var(--accent))" pointerEvents="none" aria-hidden="true">
           {[
             { x: 104, y: 84, delay: "3s", points: "104,118 104,84 143,84" },
