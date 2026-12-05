@@ -73,7 +73,7 @@ const JourneySection = () => {
                       {milestone.links && (
                         <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4">
                           {milestone.links.map((link) => (
-                            <Link key={link.href} to={link.href} tabIndex={open ? 0 : -1} className="inline-flex items-center gap-2 text-sm text-accent underline underline-offset-4">
+                            <Link key={link.href} to={link.href} viewTransition tabIndex={open ? 0 : -1} className="inline-flex items-center gap-2 text-sm text-accent underline underline-offset-4">
                               {link.label} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                             </Link>
                           ))}

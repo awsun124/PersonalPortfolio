@@ -45,6 +45,7 @@ const Navbar = () => {
     <Link
       key={id}
       to={`/#${id}`}
+      viewTransition={location.pathname !== "/"}
       onClick={() => {
         setIsMenuOpen(false);
         if (location.pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
@@ -59,7 +60,7 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 p-3 lg:fixed lg:top-1/2 lg:right-5 lg:-translate-y-1/2 lg:p-0">
       <nav aria-label="Main navigation" className="pill-nav flex items-center justify-between px-5 py-3 lg:flex-col lg:rounded-[2rem] lg:p-4 lg:gap-5">
-        <Link to="/#home" aria-label="Andy Sun, home" onClick={() => { setIsMenuOpen(false); if (location.pathname === "/") window.scrollTo({ top: 0, behavior: "auto" }); }} className="font-serif font-bold lg:py-3">
+        <Link to="/#home" viewTransition={location.pathname !== "/"} aria-label="Andy Sun, home" onClick={() => { setIsMenuOpen(false); if (location.pathname === "/") window.scrollTo({ top: 0, behavior: "auto" }); }} className="font-serif font-bold lg:py-3">
           <span className="lg:hidden">Andy Sun</span>
           <House className="hidden lg:block w-6 h-6" />
         </Link>
