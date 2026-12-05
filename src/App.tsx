@@ -1,4 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import {
+  createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider,
+  ScrollRestoration, useLocation, useNavigationType,
+} from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
@@ -10,34 +14,54 @@ import AspidaProject from "./pages/AspidaProject";
 import SuncastProject from "./pages/SuncastProject";
 import DigitalTwinProject from "./pages/DigitalTwinProject";
 import CourtsideProject from "./pages/CourtsideProject";
+import CourtsideLineup from "./pages/courtside-lineup/CourtsideLineup";
 
-const App = () => (
-  <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/project/courtside-agent" element={<CourtsideProject />} />
-      <Route
-        path="/project/penalty-kick-prediction"
-        element={<PenaltyKickProject />}
-      />
-      <Route path="/project/carmates-app" element={<CarmatesProject />} />
-      <Route path="/project/binbot-recycling" element={<BinBotProject />} />
-      <Route
-        path="/project/spectre-music-classifier"
-        element={<SpectreProject />}
-      />
-      <Route path="/project/aspida-ai-chatbot" element={<AspidaProject />} />
-      <Route
-        path="/project/duke-impact-investing-suncast"
-        element={<SuncastProject />}
-      />
-      <Route
-        path="/project/north-carolina-digital-twin"
-        element={<DigitalTwinProject />}
-      />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-  </BrowserRouter>
-);
+function PortfolioLayout() {
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    if (navigationType !== "POP" && !hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [pathname, hash, navigationType]);
+
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<PortfolioLayout />}>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/courtside-lineup" element={<CourtsideLineup />} />
+    <Route path="/project/courtside-agent" element={<CourtsideProject />} />
+    <Route
+      path="/project/penalty-kick-prediction"
+      element={<PenaltyKickProject />}
+    />
+    <Route path="/project/carmates-app" element={<CarmatesProject />} />
+    <Route path="/project/binbot-recycling" element={<BinBotProject />} />
+    <Route
+      path="/project/spectre-music-classifier"
+      element={<SpectreProject />}
+    />
+    <Route path="/project/aspida-ai-chatbot" element={<AspidaProject />} />
+    <Route
+      path="/project/duke-impact-investing-suncast"
+      element={<SuncastProject />}
+    />
+    <Route
+      path="/project/north-carolina-digital-twin"
+      element={<DigitalTwinProject />}
+    />
+    <Route path="*" element={<NotFound />} />
+  </Route>
+));
+
+const App = () => <RouterProvider router={router} />;
 
 export default App;
