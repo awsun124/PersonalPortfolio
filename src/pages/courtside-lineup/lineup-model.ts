@@ -8,6 +8,7 @@ export const snapshotDate = new Intl.DateTimeFormat("en-US", {
 export type Player = (typeof players)[number];
 export const budget = 100;
 export const lineupSize = 5;
+const playersByPrice = [...players].sort((a, b) => a.cost - b.cost);
 
 export const skills = [
   { id: "shooting", label: "Outside shooting", stat: "Threes made", role: "Shooter" },
@@ -31,7 +32,7 @@ export function canDraft(player: Player, lineup: Player[], credits: number) {
   const open = lineupSize - lineup.length;
   if (open <= 0 || lineup.includes(player)) return false;
   if (open === 1) return player.cost <= credits;
-  const reserves = players.filter((candidate) => candidate !== player && !lineup.includes(candidate)).slice(1 - open);
+  const reserves = playersByPrice.filter((candidate) => candidate !== player && !lineup.includes(candidate)).slice(0, open - 1);
   const reserveCost = reserves.reduce((sum, candidate) => sum + candidate.cost, 0);
   return player.cost + reserveCost <= credits;
 }

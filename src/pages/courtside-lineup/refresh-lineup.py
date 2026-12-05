@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 from zoneinfo import ZoneInfo
 
-from lineup_snapshot import build_snapshot
+from lineup_snapshot import RATING_VERSION, build_snapshot
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 EASTERN = ZoneInfo("America/New_York")
@@ -132,7 +132,8 @@ def refresh(through, output, cache):
             return
         as_of = max(datetime.fromisoformat(game["scheduled_start"]).astimezone(EASTERN).date()
                     for game in games).isoformat()
-        if previous and as_of <= previous["asOf"]:
+        if previous and (as_of < previous["asOf"] or
+                         (as_of == previous["asOf"] and previous.get("ratingVersion") == RATING_VERSION)):
             print(f"Snapshot already covers {as_of}.")
             return
         team_count = len({game[side]["team_id"] for game in games for side in ("home", "away")})

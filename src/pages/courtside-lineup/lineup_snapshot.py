@@ -8,12 +8,17 @@ from pathlib import Path
 import statistics
 import sys
 
+RATING_VERSION = 2
+
 def contribution(row):
-    return (row['points'] - .85 * (row['field_goals_attempted'] + .44 * row['free_throws_attempted'])
-            + .35 * row['rebounds'] + .65 * row['assists']
-            + 1.2 * (row['steals'] + row['blocks']) - row['turnovers'])
+    return (row['points'] - .78 * (row['field_goals_attempted'] + .44 * row['free_throws_attempted'])
+            + .27 * row['rebounds'] + .72 * row['assists']
+            + .85 * row['steals'] + .65 * row['blocks'] - .95 * row['turnovers'])
 
 def build_snapshot(boxes, results):
+    season_start, season_end = results['games'][-1]['season'].split('-')
+    prior_data = json.loads(Path(__file__).with_name('player-priors.json').read_text())
+    priors = prior_data['players'] if prior_data['seasonEnd'] == int(season_start) else {}
     teams, margins = {}, defaultdict(list)
     for game in results['games']:
         for side, other in [('home', 'away'), ('away', 'home')]:
@@ -46,8 +51,27 @@ def build_snapshot(boxes, results):
         if minutes < 120 or len(rows) < 5:
             continue
         latest = max(rows, key=lambda row: game_dates[row["game_id"]])
-        # Shrink a small game sample toward the league's per-minute rate.
-        rate = (sum(map(contribution, rows)) + 180 * league_rate) / (minutes + 180)
+        played = len(rows)
+        # A prior provides up to 16 games of evidence. Rookies and small samples
+        # instead start from a reserve baseline and can climb as minutes accumulate.
+        previous = dict(zip(prior_data['fields'], priors.get(player_id, []), strict=False))
+        prior_games = min(16, previous.get('games', 0))
+        if previous:
+            prior_minutes = previous['minutes'] / previous['games']
+            prior_production = contribution(previous) / previous['games']
+        else:
+            prior_games = 10
+            prior_minutes = 18
+            prior_production = league_rate * prior_minutes
+
+        role_minutes = (minutes + prior_minutes * prior_games) / (played + prior_games)
+        per_game_value = (sum(map(contribution, rows)) + prior_production * prior_games) / (played + prior_games)
+
+        # Carry over demonstrated production while only partly crediting the
+        # extra minutes a reserve would receive in a fictional starting role.
+        starter_value = per_game_value + .35 * league_rate * max(0, 34 - role_minutes)
+        impact = starter_value - 34 * league_rate
+        cost = round(max(7, min(40, 14 + 2.35 * impact + .28 * max(0, role_minutes - 24))))
         # Compare each player's shrunk per-minute rate with the league average (100).
         skills = {
             skill: round(100 * (sum(row[stat] for row in rows) + 180 * skill_rates[skill])
@@ -55,16 +79,12 @@ def build_snapshot(boxes, results):
             for skill, stat in skill_stats.items()
         }
         pool.append(dict(id=player_id, name=latest['name'], team=teams[latest['team_id']],
-                         impact=round((rate - league_rate) * 34, 2), skills=skills))
+                         impact=round(impact, 2), skills=skills, cost=cost,
+                         pointsPerGame=round(sum(row['points'] for row in rows) / played, 1),
+                         minutesPerGame=round(minutes / played, 1), gamesPlayed=played))
 
     pool.sort(key=lambda player: player['impact'], reverse=True)
-    # Relative draft prices in credits. These are independent of actual salaries.
-    for rank, player in enumerate(pool):
-        percentile = 1 - rank / (len(pool) - 1)
-        player['cost'] = round(7 + 29 * percentile ** 2)
-
-    season_start, season_end = results['games'][-1]['season'].split('-')
-    snapshot = dict(asOf=results['coverage']['end'], season=f'{season_start}–{season_end}', players=pool,
+    snapshot = dict(ratingVersion=RATING_VERSION, asOf=results['coverage']['end'], season=f'{season_start}–{season_end}', players=pool,
                     opponents=[dict(name=name, margin=round(sum(margins[key]) / (len(margins[key]) + 10), 2))
                                for key, name in sorted(teams.items(), key=lambda team: team[1])],
                     homeAdvantage=round(statistics.mean(game['home']['points'] - game['away']['points']
