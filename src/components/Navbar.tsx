@@ -1,6 +1,8 @@
-import { useEffect, useState, type SVGProps } from "react";
-import { FolderOpen, House, Mail, Menu, Route, UserRound, X } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState, type RefObject, type SVGProps } from "react";
+import { FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
+
+import type { PackTheBagHandle } from "@/components/home/PackTheBag";
 
 function BasketballIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -24,6 +26,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const location = useLocation();
+  const puzzle = useOutletContext<RefObject<PackTheBagHandle>>();
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -69,6 +72,13 @@ const Navbar = () => {
     </Link>
   ));
 
+  const dailyPuzzle = (
+    <button type="button" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}
+      className="flex w-full items-center gap-3 rounded-full px-5 py-4 text-left text-base text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent">
+      <Puzzle className="h-5 w-5 shrink-0" aria-hidden="true" />Daily puzzle
+    </button>
+  );
+
   return (
     <header className="sticky top-0 z-50 p-3 lg:fixed lg:top-1/2 lg:right-5 lg:-translate-y-1/2 lg:p-0">
       <nav aria-label="Main navigation" className="pill-nav flex items-center justify-between px-5 py-3 lg:flex-col lg:rounded-[2rem] lg:p-4 lg:gap-5">
@@ -76,12 +86,12 @@ const Navbar = () => {
           <span className="lg:hidden">Andy Sun</span>
           <House className="hidden lg:block w-6 h-6" />
         </Link>
-        <div className="hidden lg:flex flex-col gap-2 border-t border-border/60 pt-3">{links}</div>
+        <div className="hidden lg:flex flex-col gap-2 border-t border-border/60 pt-3">{links}{dailyPuzzle}</div>
         <button type="button" className="lg:hidden p-2" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => setIsMenuOpen(!isMenuOpen)}>
           {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </nav>
-      {isMenuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="lg:hidden mt-2 p-3 rounded-2xl border border-border bg-popover shadow-sm">{links}</nav>}
+      {isMenuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="lg:hidden mt-2 p-3 rounded-2xl border border-border bg-popover shadow-sm">{links}{dailyPuzzle}</nav>}
     </header>
   );
 };

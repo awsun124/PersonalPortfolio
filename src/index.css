@@ -551,7 +551,8 @@ html:active-view-transition {
   transition: opacity 360ms ease;
 }
 
-.hero-room[data-lights-dimmed="true"] {
+.hero-room[data-lights-dimmed="true"],
+body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
   --foreground: 32 34% 93%;
   --muted-foreground: 29 18% 76%;
   --accent: 244 184 149;

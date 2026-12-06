@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
-import PackTheBag from "./PackTheBag";
+import type { RefObject } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { PackTheBagHandle } from "./PackTheBag";
 import OnRepeat from "./OnRepeat";
 
 const outlines = [
@@ -71,7 +73,9 @@ type BackpackSketchProps = {
   onToggleLights: () => void;
 };
 
-const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => (
+const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => {
+  const puzzle = useOutletContext<RefObject<PackTheBagHandle>>();
+  return (
   <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0">
     <svg
       viewBox="10 0 640 185"
@@ -142,9 +146,13 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
     <button type="button" className="tower-switch" onClick={onToggleLights}>
       <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
     </button>
-    <PackTheBag />
+    <button type="button" className="pack-trigger" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}>
+      <span className="hidden [@media(hover:hover)]:inline">Click to pack the bag</span>
+      <span className="[@media(hover:hover)]:hidden">Tap to pack the bag</span>
+    </button>
     <OnRepeat />
   </div>
-);
+  );
+};
 
 export default BackpackSketch;

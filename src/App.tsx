@@ -1,10 +1,11 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider,
   ScrollRestoration, useLocation, useNavigationType,
 } from "react-router-dom";
 
 import ConstellationCursor from "@/components/ConstellationCursor";
+import PackTheBag, { type PackTheBagHandle } from "@/components/home/PackTheBag";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
 import PenaltyKickProject from "./pages/PenaltyKickProject";
@@ -19,6 +20,7 @@ import CourtsideLineup from "./pages/courtside-lineup/CourtsideLineup";
 
 function PortfolioLayout() {
   const { pathname, hash } = useLocation();
+  const puzzle = useRef<PackTheBagHandle>(null);
   const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
@@ -29,7 +31,8 @@ function PortfolioLayout() {
 
   return (
     <>
-      <Outlet />
+      <Outlet context={puzzle} />
+      <PackTheBag ref={puzzle} />
       <ConstellationCursor />
       <ScrollRestoration />
     </>
