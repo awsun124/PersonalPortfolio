@@ -400,3 +400,49 @@ html:active-view-transition {
     animation: none;
   }
 }
+
+.constellation-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:has(#root > .constellation-cursor[data-visible]),
+  html:has(#root > .constellation-cursor[data-visible]) #root * {
+    cursor: none !important;
+  }
+
+  html:has(#root > .constellation-cursor[data-visible])::view-transition {
+    cursor: none;
+  }
+
+  .constellation-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    pointer-events: none;
+    color: rgb(var(--accent));
+  }
+
+  .constellation-cursor span,
+  .constellation-cursor svg {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  .constellation-cursor span {
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .constellation-cursor svg { transform: translate(6px, -21px); }
+  .constellation-cursor[data-visible] span { opacity: .7; }
+  .constellation-cursor[data-interactive] span { opacity: .86; }
+  .constellation-cursor[data-scrolling] svg { opacity: .42; }
+  .constellation-cursor[data-scroll-suppressed] svg { transition: none; }
+}

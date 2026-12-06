@@ -4,6 +4,7 @@ import {
   ScrollRestoration, useLocation, useNavigationType,
 } from "react-router-dom";
 
+import ConstellationCursor from "@/components/ConstellationCursor";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
 import PenaltyKickProject from "./pages/PenaltyKickProject";
@@ -29,6 +30,7 @@ function PortfolioLayout() {
   return (
     <>
       <Outlet />
+      <ConstellationCursor />
       <ScrollRestoration />
     </>
   );
