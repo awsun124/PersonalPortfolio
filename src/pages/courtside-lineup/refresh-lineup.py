@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 from zoneinfo import ZoneInfo
 
+from defense_stints import game_defense
+from positions import roster_positions
 from lineup_snapshot import RATING_VERSION, build_snapshot
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
@@ -101,6 +103,13 @@ def box_score(game):
         if len(team_rows) < 5 or sum(row["points"] for row in team_rows) != expected[team_id]:
             raise ValueError(f"Player points do not reconcile for {game_id}")
         rows.extend(team_rows)
+    try:
+        defense = game_defense(payload, rows)
+    except (KeyError, TypeError, ValueError):
+        defense = {}
+    for row in rows:
+        if row["player_id"] in defense:
+            row["defense"] = defense[row["player_id"]]
     return rows
 
 
@@ -121,7 +130,7 @@ def refresh(through, output, cache):
     def rows_for(game):
         game_id = game["game_id"].removeprefix("espn:")
         score = f"{game['home']['points']}-{game['away']['points']}"
-        return cached(cache / f"box-{game_id}-{score}.json", lambda: box_score(game))
+        return cached(cache / f"box-defense-v1-{game_id}-{score}.json", lambda: box_score(game))
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         games = [game for day in pool.map(games_on, days) for game in day]
@@ -141,8 +150,17 @@ def refresh(through, output, cache):
             print("New season does not have enough games yet; keeping the previous snapshot.")
             return
         rows = [row for game_rows in pool.map(rows_for, games) for row in game_rows]
+        team_ids = sorted({game[side]["team_id"].removeprefix("espn:")
+                           for game in games for side in ("home", "away")})
+        rosters = list(pool.map(lambda team: fetch(f"teams/{team}/roster"), team_ids))
+        positions = roster_positions(rosters)
+        if len(positions) < 300:
+            raise ValueError("Incomplete league-wide position feed")
 
-    snapshot = build_snapshot(dict(games=games, players=rows), dict(games=games, coverage=dict(end=as_of)))
+    covered = len({row["game_id"] for row in rows if "defense" in row})
+    if covered < .75 * len(games):
+        raise ValueError(f"Validated defensive stints for only {covered} of {len(games)} games")
+    snapshot = build_snapshot(dict(games=games, players=rows), dict(games=games, coverage=dict(end=as_of)), positions)
     temporary = output.with_suffix(".tmp")
     temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     temporary.replace(output)

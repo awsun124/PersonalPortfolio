@@ -92,10 +92,10 @@
 
 .lineup-court svg { width: 100%; height: 100%; stroke: rgb(var(--accent) / .4); stroke-width: 1; }
 .lineup-court svg * { vector-effect: non-scaling-stroke; }
-.lineup-court span {
+.lineup-court-marker {
   position: absolute;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   transform: translate(-50%, -50%);
@@ -106,12 +106,12 @@
   font-size: .75rem;
   font-weight: 700;
 }
-.lineup-court span[data-filled="true"] { background: rgb(var(--accent)); border-style: solid; color: hsl(var(--accent-foreground)); }
+.lineup-court-marker[data-filled="true"] { background: rgb(var(--accent)); border-style: solid; color: hsl(var(--accent-foreground)); }
 
 .lineup-slots { padding: 0 1rem; }
 .lineup-slots li { display: flex; align-items: center; min-height: 44px; gap: .55rem; border-bottom: 1px solid hsl(var(--border)); }
 .lineup-slots li span { color: hsl(var(--muted-foreground)); }
-.lineup-slot-number { width: 1.1rem; font-variant-numeric: tabular-nums; }
+.lineup-slot-number { width: 2rem; font-variant-numeric: tabular-nums; }
 .lineup-slots button { margin-left: auto; }
 .lineup-slots button:hover, .lineup-search button:hover { background: hsl(var(--secondary)); }
 .lineup-actions { padding: .65rem 1rem; flex-wrap: wrap; }
@@ -306,3 +306,32 @@
 @media (min-width: 760px) {
   .lineup-challenges { grid-template-columns: 1.04fr 1fr; }
 }
+
+.lineup-court-marker[aria-pressed="true"], button.lineup-court-marker:hover {
+  background: rgb(var(--accent) / .12);
+  border-style: solid;
+}
+
+.lineup-player-name { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.lineup-position-badge {
+  padding: 0 .25rem;
+  border: 1px solid rgb(var(--accent) / .28);
+  border-radius: 3px;
+  color: rgb(var(--accent));
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.lineup-position-filter {
+  display: flex;
+  justify-content: space-between;
+  gap: .4rem;
+  margin: 0 1rem .3rem;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: .8rem;
+}
+
+.lineup-position-filter button { min-height: 44px; color: rgb(var(--accent)); text-decoration: underline; }
+.lineup-slots .lineup-open-slot { margin-left: 0; padding: 0 .2rem; text-align: left; font-size: .9rem; }
+.lineup-benchmark li b { color: rgb(var(--accent)); font-size: .8rem; margin-right: .25rem; }

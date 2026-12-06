@@ -1,4 +1,4 @@
-import { budget, lineupSize, players, simulateSeason, type Player } from "./lineup-model";
+import { assignLineup, budget, lineupSize, players, simulateSeason, type Player } from "./lineup-model";
 
 const storageKey = "courtside-lineup-top-three-v1";
 const catalog = new Map(players.map((player) => [player.id, player]));
@@ -18,12 +18,13 @@ export function rankSavedLineups(lineups: SavedLineup[]) {
       const cost = available.reduce((sum, player) => sum + player.cost, 0);
       const missing = available.length !== lineupSize;
       const overBudget = cost > budget;
-      const projection = missing ? undefined : simulateSeason(available);
-      return { key, saved, available, cost, missing, overBudget, projection };
+      const positionMismatch = !assignLineup(available);
+      const projection = missing || positionMismatch || overBudget ? undefined : simulateSeason(available);
+      return { key, saved, available, cost, missing, overBudget, positionMismatch, projection };
     })
     .sort((a, b) => {
-      const aEligible = !a.missing && !a.overBudget;
-      const bEligible = !b.missing && !b.overBudget;
+      const aEligible = Boolean(a.projection);
+      const bEligible = Boolean(b.projection);
       return Number(bEligible) - Number(aEligible)
         || (b.projection?.expectedWins ?? 0) - (a.projection?.expectedWins ?? 0);
     })

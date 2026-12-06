@@ -17,19 +17,19 @@ export default function PersonalLeaderboard({ saved, onLoad }: Props) {
         <p className="lineup-personal-empty">Simulate a season to save your first lineup.</p>
       ) : (
         <ol>
-          {entries.map(({ key, saved: roster, available, cost, missing, overBudget, projection }, index) => {
+          {entries.map(({ key, saved: roster, available, cost, missing, overBudget, positionMismatch, projection }, index) => {
             const wins = projection ? Math.round(projection.expectedWins) : undefined;
             return (
               <li key={key}>
                 <span className="lineup-personal-rank">{index + 1}</span>
                 <div className="lineup-personal-entry">
                   <strong>{wins === undefined ? "Projection unavailable" : `${wins}–${(projection?.schedule.length ?? 82) - wins}`}</strong>
-                  <span>{missing ? "Player pool changed" : `${cost} credits${overBudget ? " · Over budget" : ""}`}</span>
+                  <span>{missing ? "Player pool changed" : positionMismatch ? "Positions need updating" : `${cost} credits${overBudget ? " · Over budget" : ""}`}</span>
                   <p>{roster.map(({ name }) => name).join(", ")}</p>
                 </div>
                 <button type="button" disabled={available.length === 0} onClick={() => onLoad(available)}
                   aria-label={`Load lineup ${index + 1}`}>
-                  Load <ArrowDown size={14} aria-hidden="true" />
+                  {missing || positionMismatch ? "Load fit" : "Load"} <ArrowDown size={14} aria-hidden="true" />
                 </button>
               </li>
             );

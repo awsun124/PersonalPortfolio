@@ -1,8 +1,10 @@
-import { bestBudgetLineup, snapshotDate } from "./lineup-model";
+import { bestBudgetLineup, positions, snapshotDate } from "./lineup-model";
 
 const benchmark = bestBudgetLineup();
 
 export default function DailyBenchmark() {
+  if (!benchmark) return null;
+
   return (
     <section className="lineup-benchmark" aria-labelledby="lineup-benchmark-title">
       <div>
@@ -13,8 +15,8 @@ export default function DailyBenchmark() {
       <details>
         <summary>Reveal lineup</summary>
         <ul>
-          {benchmark.players.map((player) => (
-            <li key={player.id}><span>{player.name}</span><span>{player.cost} credits</span></li>
+          {benchmark.slots.map((player, index) => (
+            <li key={player.id}><span><b>{positions[index]}</b> {player.name}</span><span>{player.cost} credits</span></li>
           ))}
         </ul>
       </details>
