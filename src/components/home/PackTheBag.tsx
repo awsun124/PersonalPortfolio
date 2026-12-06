@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCw, X } from "lucide-react";
 import ConstellationCursor from "@/components/ConstellationCursor";
 
@@ -49,6 +49,14 @@ function localDay() {
   return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000;
 }
 
+function timeUntilNextPuzzle() {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const seconds = Math.ceil((midnight.getTime() - now.getTime()) / 1000);
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((part) => String(part).padStart(2, "0")).join(":");
+}
+
 function pieceCells(piece: number, turns: number) {
   let points = pieces[piece].shape.flatMap((row, y) =>
     Array.from(row).flatMap((cell, x) => cell === "#" ? [{ x, y }] : []),
@@ -64,6 +72,7 @@ const PackTheBag = () => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(localDay);
+  const [countdown, setCountdown] = useState(timeUntilNextPuzzle);
   const bag = layouts[day % layouts.length].split("/");
   const width = bag[0].length;
   const cells = bag.join("").split("").map((cell) => cell === "#");
@@ -117,15 +126,27 @@ const PackTheBag = () => {
     setNotice("");
   }
 
-  function reset() {
+  const reset = useCallback(() => {
     setPlacements([]);
     setSelected(null);
     setTurns(0);
     setAnchor(null);
     setNotice("");
-  }
+  }, []);
 
-  return () => window.clearInterval(timer);
+  useEffect(() => {
+    if (!open) return;
+    const tick = () => {
+      setCountdown(timeUntilNextPuzzle());
+      const today = localDay();
+      if (today !== day) {
+        reset();
+        setDay(today);
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
   }, [day, open, reset]);
 
   return (
@@ -136,6 +157,7 @@ const PackTheBag = () => {
           reset();
           setDay(today);
         }
+        setCountdown(timeUntilNextPuzzle());
         dialog.current?.showModal();
         setOpen(true);
       }}>
@@ -148,6 +170,7 @@ const PackTheBag = () => {
         <header className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs text-muted-foreground">Daily packing puzzle</p>
+            <p className="text-xs tabular-nums text-muted-foreground">Next puzzle in <span role="timer">{countdown}</span></p>
             <h2 id="pack-title" className="text-2xl">Pack the bag</h2>
           </div>
           <button type="button" aria-label="Close puzzle" className="rounded p-2" onClick={() => dialog.current?.close()}>
