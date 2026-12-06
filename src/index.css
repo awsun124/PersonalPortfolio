@@ -215,6 +215,20 @@
   fill: rgb(var(--accent) / 0.04);
 }
 
+.scene-hint {
+  fill: hsl(var(--muted-foreground));
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.scene-hint-touch { display: none; }
+
+@media (hover: none) {
+  .scene-hint { font-size: 17px; }
+  .scene-hint-hover { display: none; }
+  .scene-hint-touch { display: block; }
+}
+
 .scene-label {
   color: rgb(var(--accent));
   font-family: Lato, system-ui, sans-serif;

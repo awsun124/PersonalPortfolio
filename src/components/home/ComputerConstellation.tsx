@@ -120,6 +120,10 @@ const ComputerConstellation = () => {
   return (
     <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
       <svg viewBox="40 0 560 565" fill="none" className="w-full h-auto">
+        <g className="scene-hint constellation-star" style={{ "--delay": "1s" } as CSSProperties}>
+          <text x="104" y="65" className="scene-hint-hover">Hover to explore</text>
+          <text x="104" y="65" className="scene-hint-touch">Tap to explore</text>
+        </g>
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
