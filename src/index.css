@@ -235,16 +235,15 @@
 
 .scene-label-arrow { transition: transform 180ms ease; }
 
-.monitor-link .scene-label {
+:is(.monitor-link, .basketball-link) .scene-label {
   opacity: 0;
   transition: opacity 180ms ease;
 }
 
-.monitor-link:hover .scene-label,
-.monitor-link:focus-visible .scene-label { opacity: 1; }
+:is(.monitor-link, .basketball-link):is(:hover, :focus-visible) .scene-label { opacity: 1; }
 
 @media (hover: none) {
-  .monitor-link .scene-label { opacity: 1; }
+  :is(.monitor-link, .basketball-link) .scene-label { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -341,15 +340,12 @@
   transition: filter 180ms ease;
 }
 
-.basketball-label { color: rgb(var(--accent)); }
+.basketball-caption-hit { pointer-events: none; }
 
-.basketball-label .scene-label {
-  font-size: 18px;
-  letter-spacing: 0;
-}
+.basketball-link:is(:hover, :focus-visible) .basketball-caption-hit { pointer-events: auto; }
 
-.basketball-label .scene-label-plate {
-  stroke: rgb(var(--accent) / .52);
+@media (hover: none) {
+  .basketball-caption-hit { pointer-events: auto; }
 }
 
 .basketball-link:hover .basketball-art,
@@ -357,27 +353,13 @@
   filter: drop-shadow(0 0 2px rgb(var(--accent) / .35));
 }
 
-.basketball-link:focus-visible .basketball-hit {
+.basketball-link:focus-visible .basketball-hit:not(.basketball-caption-hit) {
   stroke: rgb(var(--accent));
   stroke-dasharray: 2 3;
 }
 
-.basketball-link:hover .scene-label-plate,
-.basketball-link:focus-visible .scene-label-plate {
-  stroke: rgb(var(--accent) / .68);
-}
-
-.basketball-link:hover .scene-label-arrow {
-  transform: translate(1px, -1px);
-}
-
 @media (max-width: 639px) {
   .scene-label { font-size: 15px; letter-spacing: 0; }
-  .basketball-label .scene-label { font-size: 20px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basketball-link:hover .scene-label-arrow { transform: none; }
 }
 
 html:active-view-transition {

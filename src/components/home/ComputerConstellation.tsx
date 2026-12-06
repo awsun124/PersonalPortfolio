@@ -96,13 +96,12 @@ const basketballStars = [
   [407, 126], [432, 126],
 ];
 
-function SceneLabel({ x, y, width, height = 26, children }: { x: number; y: number; width: number; height?: number; children: string }) {
-  const middle = height / 2;
+function SceneLabel({ x, y, width, children }: { x: number; y: number; width: number; children: string }) {
   return (
     <g transform={`translate(${x} ${y})`} className="scene-label" aria-hidden="true">
-      <rect width={width} height={height} rx="3" className="scene-label-plate" />
-      <text x="10" y={middle} dominantBaseline="central">{children}</text>
-      <path d={`M${width - 17} ${middle + 3}l6-6m-5 0h5v5`} className="scene-label-arrow"
+      <rect width={width} height="26" rx="3" className="scene-label-plate" />
+      <text x="10" y="13" dominantBaseline="central">{children}</text>
+      <path d={`M${width - 17} 16l6-6m-5 0h5v5`} className="scene-label-arrow"
         fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
@@ -200,7 +199,7 @@ const ComputerConstellation = () => {
         </a>
         <g transform="translate(-83 -10)">
           <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
-            <rect className="basketball-hit" x="325" y="13" width="190" height="38" rx="4" />
+            <rect className="basketball-hit basketball-caption-hit" x="351.5" y="22" width="137" height="29" rx="3" />
             <rect className="basketball-hit" x="380" y="51" width="80" height="87" rx="4" />
             <g className="basketball-art" transform="translate(420 87) scale(1.25) translate(-420 -87)" aria-hidden="true">
               {basketballLines.map((path, index) => (
@@ -219,11 +218,7 @@ const ComputerConstellation = () => {
             </g>
             <path d="M441 60v9m-4.5-4.5h9" stroke="rgb(var(--accent))" strokeWidth="1.1"
               className="constellation-glimmer" data-bright="true" style={{ "--delay": "1.8s" } as CSSProperties} aria-hidden="true" />
-            <g className="basketball-label constellation-star" aria-hidden="true"
-              style={{ "--delay": "1.15s" } as CSSProperties}>
-              <path d="M420 48v6" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
-              <SceneLabel x={329} y={14} width={182} height={34}>Play lineup game</SceneLabel>
-            </g>
+            <SceneLabel x={351.5} y={22} width={137}>Play lineup game</SceneLabel>
           </Link>
         </g>
         <g fill="rgb(var(--accent))" pointerEvents="none" aria-hidden="true">
