@@ -4,8 +4,8 @@ import { BrainCircuit, ChartNoAxesCombined, Database, ShieldCheck } from "lucide
 const highlights = [
   {
     icon: BrainCircuit,
-    title: "News investigator",
-    description: "Uses local rules to check saved excerpts, flag conflicting reports, and record citations and tool calls.",
+    title: "Semantic news search",
+    description: "Uses MiniLM to find related coverage, with a keyword fallback. A rules-based investigator checks excerpts and flags conflicting reports.",
   },
   {
     icon: ChartNoAxesCombined,
@@ -30,8 +30,8 @@ const CourtsideProject = () => (
       Basketball has been one of my longtime interests, so I built Courtside
       to keep up with the NBA while exploring software development and
       machine learning. It groups NBA coverage into daily
-      briefings, checks the supporting excerpts, and predicts game outcomes
-      with models trained on historical results.
+      briefings, searches for supporting coverage by meaning, and predicts NBA
+      game outcomes from team performance and confirmed absences.
     </p>
 
     <section className="mb-16">
@@ -58,18 +58,22 @@ const CourtsideProject = () => (
         Checking the news
       </h2>
       <p className="text-foreground/80 leading-relaxed mb-6">
-        The news pipeline groups coverage from GNews, RSS feeds, and
-        FreeNewsApi.ai into distinct stories. A rules-based investigator searches
-        saved articles, checks permitted excerpts, and compares earlier briefings.
-        It flags conflicting player-availability reports and saves citations
-        and tool calls. It runs locally without a paid model API.
+        The daily news worker uses a local MiniLM model to search saved
+        headlines and descriptions by meaning. It falls back to keyword
+        search if the model fails to load or rank results. The rules-based
+        investigator checks citations and player-availability conflicts.
+        When a retrieved article passes source, date, and same-event checks,
+        it can add one cited excerpt to the briefing.
       </p>
-      <p className="text-foreground/80 leading-relaxed">
-        I set limits on runtime, retrieval, and tool calls. Article text is
-        treated as evidence, and suspicious instructions are excluded. Sources
-        limited to headline attribution stay out of investigation input.
-        Separate ranking code calculates story scores.
-      </p>
+      <div className="p-6 rounded-2xl border border-border bg-muted/30">
+        <p className="text-sm font-medium text-primary mb-2">Offline retrieval benchmark · 60 questions</p>
+        <p className="text-xl md:text-2xl font-bold tracking-tight mb-3">46 of 60 top-three hits with MiniLM</p>
+        <p className="text-sm text-foreground/70 leading-relaxed">
+          Keyword search found 35 and hybrid search found 43 on the same
+          set of saved articles and official NBA injury reports. A hit means
+          a labeled source appeared in the first three results.
+        </p>
+      </div>
     </section>
 
     <section className="mb-16">
@@ -89,11 +93,14 @@ const CourtsideProject = () => (
         and long-term absences receive a smaller or zero additional penalty.
       </p>
       <div className="p-6 rounded-2xl border border-border bg-muted/30">
-        <p className="text-sm font-medium text-primary mb-2">Historical evaluation · February 1–April 12, 2026</p>
+        <p className="text-sm font-medium text-primary mb-2">Held-out test set · February 1–April 12, 2026</p>
         <p className="text-2xl md:text-3xl font-bold tracking-tight mb-3">375 of 501 winners · 74.9%</p>
         <p className="text-sm text-foreground/70 leading-relaxed">
-          The model correctly predicted 375 of 501 historical games (74.9%).
-          Live results are tracked separately.
+          I froze the original model before testing it on these 501 games.
+          Later, I added injury adjustments and reran the comparison on the
+          same games. The model picked the same number of winners and improved
+          its Brier score from 0.1795 to 0.1786. Elo picked 374 winners and
+          scored 0.1827. Live forecasts are graded separately.
         </p>
       </div>
     </section>
@@ -115,9 +122,10 @@ const CourtsideProject = () => (
         Only one prediction job can run at a time. The app reuses saved
         bookmaker prices and limits monthly API requests to control usage.
         Opening a page loads saved data without making new provider requests.
-        Missing injury reports and prices are labeled, and games only count
-        toward accuracy once their final results are available. The app shows
-        the previous seven days of results.
+        The app shows the previous seven days of results. The API reports
+        overall and monthly accuracy for forecasts with final scores. I also
+        built a separate current-season Elo baseline that resets ratings
+        each October and saves dated forecast snapshots.
       </p>
     </section>
 
