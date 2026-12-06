@@ -280,8 +280,6 @@
   animation: twinkle 8.4s ease-in-out var(--delay, 3s) infinite both;
 }
 
-.constellation-glimmer[data-bright="true"] { --glimmer-opacity: .9; }
-
 /* Each cue gets a short turn in the same nine-second cycle. */
 .constellation-idle-cue {
   animation: constellationCue 9s ease-in-out var(--delay) infinite both;
@@ -316,7 +314,7 @@
 
 @keyframes twinkle {
   0%, 12%, 100% { opacity: 0; }
-  6% { opacity: var(--glimmer-opacity, .75); }
+  6% { opacity: .75; }
 }
 
 @media (prefers-reduced-motion: reduce) {

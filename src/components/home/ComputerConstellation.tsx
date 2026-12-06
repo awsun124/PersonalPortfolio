@@ -219,9 +219,14 @@ const ComputerConstellation = () => {
                   <circle cx={x} cy={y} r="1.45" fill="currentColor" opacity=".9" />
                 </g>
               ))}
+              <g className="constellation-idle-cue" fill="rgb(var(--accent))" pointerEvents="none"
+                style={{ "--delay": "1.8s" } as CSSProperties}>
+                <circle cx="433" cy="87" r="5.6" opacity=".15" />
+                <circle cx="433" cy="87" r="2" opacity=".8" />
+                <circle cx="433" cy="87" r="4" fill="none" stroke="rgb(var(--accent))" strokeWidth=".65"
+                  className="constellation-node-ripple" />
+              </g>
             </g>
-            <path d="M441 60v9m-4.5-4.5h9" stroke="currentColor" strokeWidth="1.1"
-              className="constellation-glimmer" data-bright="true" style={{ "--delay": "1.8s" } as CSSProperties} aria-hidden="true" />
             <SceneLabel x={351.5} y={22} width={137}>Play lineup game</SceneLabel>
           </Link>
         </g>

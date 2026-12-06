@@ -9,6 +9,8 @@ import { lineupKeyOf, rankSavedLineups, readSavedLineups, writeSavedLineups } fr
 import SeasonSchedule from "./SeasonSchedule";
 import "./courtside-lineup.css";
 
+const playersByDescendingCost = [...players].sort((a, b) => b.cost - a.cost);
+
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 type Projection = ReturnType<typeof simulateSeason> & { names: string[]; key: string };
@@ -35,7 +37,7 @@ const CourtsideLineup = () => {
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const credits = budget - lineup.reduce((total, player) => total + player.cost, 0);
   const search = normalize(query.trim());
-  const matching = players.filter((player) => normalize(`${player.name} ${player.team}`).includes(search)
+  const matching = playersByDescendingCost.filter((player) => normalize(`${player.name} ${player.team}`).includes(search)
     && (filterSlot === undefined || player.positions.includes(positions[filterSlot])));
   const draftable = useMemo(() => new Set(players.filter((player) => canDraft(player, lineup, credits, filterSlot))),
     [lineup, credits, filterSlot]);
