@@ -402,8 +402,15 @@ html:active-view-transition {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html:has(#root > .constellation-cursor[data-visible]),
-  html:has(#root > .constellation-cursor[data-visible]) #root * {
+  html:has(#root > .constellation-cursor[data-visible]) #root *,
+  .pack-dialog:has(> .constellation-cursor[data-visible]),
+  .pack-dialog:has(> .constellation-cursor[data-visible]) * {
     cursor: none !important;
+  }
+
+  html:has(#root > .constellation-cursor[data-visible]) .pack-dialog:not(:has(> .constellation-cursor[data-visible])),
+  html:has(#root > .constellation-cursor[data-visible]) .pack-dialog:not(:has(> .constellation-cursor[data-visible])) * {
+    cursor: auto !important;
   }
 
   html:has(#root > .constellation-cursor[data-visible])::view-transition {

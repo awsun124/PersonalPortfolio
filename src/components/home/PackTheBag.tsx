@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { RotateCw, X } from "lucide-react";
+import ConstellationCursor from "@/components/ConstellationCursor";
 
 const pieces = [
   { name: "Notebook", color: "#88513b", shape: ["###", "##."] },
@@ -22,6 +23,7 @@ function pieceCells(piece: number, turns: number) {
 
 const PackTheBag = () => {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const bag = [".####.", ".#####", "######", "######", "####.."];
   const width = bag[0].length;
   const cells = bag.join("").split("").map((cell) => cell === "#");
@@ -90,11 +92,12 @@ const PackTheBag = () => {
     <>
       <button type="button" className="pack-trigger" aria-haspopup="dialog" onClick={() => {
         dialog.current?.showModal();
+        setOpen(true);
       }}>
         <span className="hidden [@media(hover:hover)]:inline">Click to pack the bag</span>
         <span className="[@media(hover:hover)]:hidden">Tap to pack the bag</span>
       </button>
-      <dialog ref={dialog} className="pack-dialog" aria-labelledby="pack-title" onKeyDown={(event) => {
+      <dialog ref={dialog} className="pack-dialog" aria-labelledby="pack-title" onClose={() => setOpen(false)} onKeyDown={(event) => {
         if (event.key.toLowerCase() === "r" && selected !== null) setTurns((value) => (value + 1) % 4);
       }}>
         <header className="flex items-center justify-between gap-4">
@@ -154,6 +157,7 @@ const PackTheBag = () => {
         <p role="status" className="mt-3 min-h-10 text-center text-sm">
           {solved ? "Packed! Every item fits." : notice || `${placements.length} of ${pieces.length} packed · Select a placed item to pick it back up.`}
         </p>
+        {open && <ConstellationCursor />}
       </dialog>
     </>
   );
