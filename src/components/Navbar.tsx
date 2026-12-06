@@ -1,8 +1,8 @@
-import { useEffect, useState, type RefObject, type SVGProps } from "react";
-import { FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
+import { useEffect, useState, type SVGProps } from "react";
+import { Check, FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
 
-import type { PackTheBagHandle } from "@/components/home/PackTheBag";
+import type { PackTheBagContext } from "@/components/home/PackTheBag";
 
 function BasketballIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -26,7 +26,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const location = useLocation();
-  const puzzle = useOutletContext<RefObject<PackTheBagHandle>>();
+  const { puzzle, puzzleSolved } = useOutletContext<PackTheBagContext>();
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -75,7 +75,10 @@ const Navbar = () => {
   const dailyPuzzle = (
     <button type="button" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}
       className="flex w-full items-center gap-3 rounded-full px-5 py-4 text-left text-base text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent">
-      <Puzzle className="h-5 w-5 shrink-0" aria-hidden="true" />Daily puzzle
+      {puzzleSolved
+        ? <Check className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+        : <Puzzle className="h-5 w-5 shrink-0" aria-hidden="true" />}
+      Daily puzzle{puzzleSolved && <span className="sr-only">, solved today</span>}
     </button>
   );
 

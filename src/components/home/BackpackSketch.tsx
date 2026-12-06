@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
-import type { RefObject } from "react";
 import { useOutletContext } from "react-router-dom";
-import type { PackTheBagHandle } from "./PackTheBag";
+import type { PackTheBagContext } from "./PackTheBag";
 import OnRepeat from "./OnRepeat";
 
 const outlines = [
@@ -74,7 +73,7 @@ type BackpackSketchProps = {
 };
 
 const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => {
-  const puzzle = useOutletContext<RefObject<PackTheBagHandle>>();
+  const { puzzle, puzzleSolved } = useOutletContext<PackTheBagContext>();
   return (
   <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0">
     <svg
@@ -118,14 +117,21 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         <circle cx="392" cy="69" r="3" />
         <circle cx="392" cy="118" r="3" />
       </g>
-      <g fill="rgb(var(--accent))" style={{ "--delay": "3.2s" } as CSSProperties}>
-        <g className="constellation-idle-cue">
-          <circle cx="108" cy="17" r="6" opacity="0.15" />
-          <circle cx="108" cy="17" r="2.5" />
-          <circle cx="108" cy="17" r="5" fill="none" stroke="currentColor" strokeWidth="0.8" className="constellation-node-ripple" />
+      {puzzleSolved ? (
+        <g className="backpack-solved" stroke="rgb(var(--accent))" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M51 64 58 44 78 31 102 27 127 35 141 51" pathLength="1" strokeWidth="1.65" />
+          <path d="m101 104 8 7 13-16" pathLength="1" strokeWidth="2.4" />
         </g>
-        <circle cx="130" cy="25" r="2.3" className="constellation-idle-cue constellation-follow-up" />
-      </g>
+      ) : (
+        <g fill="rgb(var(--accent))" style={{ "--delay": "3.2s" } as CSSProperties}>
+          <g className="constellation-idle-cue">
+            <circle cx="108" cy="17" r="6" opacity="0.15" />
+            <circle cx="108" cy="17" r="2.5" />
+            <circle cx="108" cy="17" r="5" fill="none" stroke="currentColor" strokeWidth="0.8" className="constellation-node-ripple" />
+          </g>
+          <circle cx="130" cy="25" r="2.3" className="constellation-idle-cue constellation-follow-up" />
+        </g>
+      )}
       <g fill="rgb(var(--accent))" className="constellation-idle-cue" style={{ "--delay": "2.33s" } as CSSProperties}>
         <circle cx="252.9" cy="25" r="6" opacity="0.15" />
         <circle cx="252.9" cy="25" r="2.5" opacity="0.8" />
@@ -147,8 +153,8 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
       <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
     </button>
     <button type="button" className="pack-trigger" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}>
-      <span className="hidden [@media(hover:hover)]:inline">Click to pack the bag</span>
-      <span className="[@media(hover:hover)]:hidden">Tap to pack the bag</span>
+      <span className="hidden [@media(hover:hover)]:inline">{puzzleSolved ? "Puzzle solved today" : "Click to pack the bag"}</span>
+      <span className="[@media(hover:hover)]:hidden">{puzzleSolved ? "Puzzle solved today" : "Tap to pack the bag"}</span>
     </button>
     <OnRepeat />
   </div>

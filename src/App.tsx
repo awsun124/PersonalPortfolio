@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider,
   ScrollRestoration, useLocation, useNavigationType,
@@ -21,6 +21,7 @@ import CourtsideLineup from "./pages/courtside-lineup/CourtsideLineup";
 function PortfolioLayout() {
   const { pathname, hash } = useLocation();
   const puzzle = useRef<PackTheBagHandle>(null);
+  const [puzzleSolved, setPuzzleSolved] = useState(false);
   const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
@@ -31,8 +32,8 @@ function PortfolioLayout() {
 
   return (
     <>
-      <Outlet context={puzzle} />
-      <PackTheBag ref={puzzle} />
+      <Outlet context={{ puzzle, puzzleSolved }} />
+      <PackTheBag ref={puzzle} onSolvedChange={setPuzzleSolved} />
       <ConstellationCursor />
       <ScrollRestoration />
     </>

@@ -727,8 +727,7 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
   background: hsl(var(--secondary));
 }
 
-.pack-cell[data-ghost="true"][data-invalid="false"] { opacity: 0.65; }
-.pack-cell[data-invalid="true"] { box-shadow: inset 0 0 0 2px hsl(var(--destructive)); }
+.pack-cell[data-ghost="true"] { opacity: 0.65; }
 .pack-board[data-solved="true"] { animation: pack-complete 550ms ease-out; }
 
 @keyframes pack-complete {
@@ -781,4 +780,21 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 
 @media (prefers-reduced-motion: reduce) {
   .pack-dialog[open], .pack-board[data-solved="true"] { animation: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backpack-solved path { stroke-dasharray: 1; }
+
+  body:not(:has(.pack-dialog[open])) .backpack-solved path {
+    animation: backpack-zip 550ms ease-out both;
+  }
+
+  body:not(:has(.pack-dialog[open])) .backpack-solved path:last-child {
+    animation-delay: 350ms;
+  }
+}
+
+@keyframes backpack-zip {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
