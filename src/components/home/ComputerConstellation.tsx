@@ -128,6 +128,11 @@ function RainyWindow() {
         </defs>
         <g clipPath={`url(#${glass})`}>
           <rect width="88" height="112" fill={`url(#${sky})`} stroke="none" pointerEvents="all" />
+          <g className="desk-window-sun" pointerEvents="none" stroke="none">
+            <rect width="88" height="112" fill="#ffd49a" opacity=".25" />
+            <circle cx="65" cy="26" r="15" fill="#ffde9b" opacity=".27" />
+            <circle cx="65" cy="26" r="7" fill="#ffe3a7" opacity=".93" />
+          </g>
           <g pointerEvents="none">
             <path d="M0 82 Q8 70 16 77 Q21 64 30 72 Q39 63 46 76 Q55 61 64 72
               Q75 62 81 72 Q85 68 88 73 V112 H0Z"
@@ -156,6 +161,10 @@ function RainyWindow() {
             <path d="M5 92 Q13 83 23 88 Q20 96 5 92Z M67 87 Q73 80 84 86 Q79 93 67 87Z
               M45 65 q4-3 6 1 q-3 3-6-1Z"
               fill="var(--window-leaves-light, #efac42)" stroke="none" opacity=".84" />
+          </g>
+          <g className="desk-window-birds" pointerEvents="none" stroke="#523d36" strokeWidth="1.05">
+            <path d="M-12 39 Q-9 36 -6 39 Q-3 36 0 38" />
+            <path d="M-10 48 Q-8 45 -5 48 Q-3 45 0 47" />
           </g>
           <g className="desk-window-rain" pointerEvents="none" stroke="var(--window-rain, #526f81)" strokeWidth="1" opacity=".74">
             {windowRain.map(([x, y, duration, delay]) => (

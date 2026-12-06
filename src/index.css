@@ -842,3 +842,49 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
   24%, 68% { opacity: 1; }
   100% { opacity: 0; transform: translateY(25px); }
 }
+
+.desk-window-sun, .desk-window-birds path { opacity: 0; }
+
+.desk-window-sash { transform-origin: 83px 56px; }
+
+@media (hover: hover) {
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-sun {
+    opacity: 1;
+  }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-sash {
+    transform: scaleX(-.21) skewY(8deg);
+  }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-rain {
+    opacity: 0;
+  }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-drop {
+    animation-play-state: paused;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .desk-window-sash { transition: transform 500ms ease-in-out; }
+  .desk-window-sun, .desk-window-rain { transition: opacity 500ms ease; }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-branches {
+    animation-play-state: paused;
+  }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-birds path {
+    animation: window-bird 5s 250ms linear infinite both;
+  }
+
+  :is(.desk-window:hover, .hero-room:has([data-hero-portrait]:hover) .desk-window) .desk-window-birds path + path {
+    animation-delay: 2.75s;
+  }
+}
+
+@keyframes window-bird {
+  0% { transform: translate(0, 0); opacity: 0; }
+  7%, 51% { opacity: 1; }
+  30% { transform: translate(54px, -7px); }
+  58%, 100% { transform: translate(100px, -16px); opacity: 0; }
+}
