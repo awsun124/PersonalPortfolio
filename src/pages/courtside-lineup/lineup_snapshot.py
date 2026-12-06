@@ -11,7 +11,7 @@ import sys
 from defense_stints import summarize_defense
 from positions import can_fill_draft
 
-RATING_VERSION = 6
+RATING_VERSION = 7
 
 def scoring_value(row):
     return row['points'] - .78 * (row['field_goals_attempted'] + .44 * row['free_throws_attempted'])
@@ -25,6 +25,9 @@ def build_snapshot(boxes, results, positions):
     season_start, season_end = results['games'][-1]['season'].split('-')
     prior_data = json.loads(Path(__file__).with_name('player-priors.json').read_text())
     priors = prior_data['players'] if prior_data['seasonEnd'] == int(season_start) else {}
+    price_prior = json.loads(Path(__file__).with_name('price-prior-2k.json').read_text())
+    season = f'{season_start}–{season_end}'
+    price_anchors = price_prior['creditAnchors'] if price_prior['season'] == season else {}
     teams, margins = {}, defaultdict(list)
     for game in results['games']:
         for side, other in [('home', 'away'), ('away', 'home')]:
@@ -86,7 +89,12 @@ def build_snapshot(boxes, results, positions):
         scoring_impact = max(0, per_game_scoring + league_scoring_rate * reserve_minutes - 34 * league_scoring_rate)
         defense = summarize_defense(rows)
         impact = starter_value - 34 * league_rate + defense['impact']
-        cost = round(max(7, min(40, 14 + 2.35 * impact + .28 * max(0, role_minutes - 24))))
+        stats_price = max(7, min(40, 14 + 2.35 * impact + .28 * max(0, role_minutes - 24)))
+        anchor = price_anchors.get(player_id)
+        # The roster rating is a small price anchor, with more influence when
+        # the current box-score sample is short. It never changes win odds.
+        anchor_weight = .28 if played < 12 else .20
+        cost = round(stats_price if anchor is None else stats_price + anchor_weight * (anchor - stats_price))
         # Compare each player's shrunk per-minute rate with the league average (100).
         skills = {
             skill: round(100 * (sum(row[stat] for row in rows) + 180 * skill_rates[skill])
@@ -100,7 +108,9 @@ def build_snapshot(boxes, results, positions):
 
     pool.sort(key=lambda player: player['impact'], reverse=True)
     coverage = len({row['game_id'] for row in boxes['players'] if 'defense' in row})
-    snapshot = dict(ratingVersion=RATING_VERSION, defenseGames=coverage, totalGames=len(results['games']), asOf=results['coverage']['end'], season=f'{season_start}–{season_end}', players=pool,
+    snapshot = dict(ratingVersion=RATING_VERSION, defenseGames=coverage, totalGames=len(results['games']), asOf=results['coverage']['end'], season=season, players=pool,
+                    pricePrior=dict(source=price_prior['source'], retrieved=price_prior['retrieved'],
+                                    matched=sum(player['id'] in price_anchors for player in pool)),
                     opponents=[dict(name=name, margin=round(sum(margins[key]) / (len(margins[key]) + 10), 2))
                                for key, name in sorted(teams.items(), key=lambda team: team[1])],
                     homeAdvantage=round(statistics.mean(game['home']['points'] - game['away']['points']

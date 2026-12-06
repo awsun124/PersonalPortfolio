@@ -2,7 +2,7 @@ import snapshot from "./lineup-snapshot.json";
 
 export const players = snapshot.players;
 export const season = snapshot.season;
-export const { defenseGames, totalGames } = snapshot;
+export const { defenseGames, pricePrior, totalGames } = snapshot;
 export const snapshotDate = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
 }).format(new Date(snapshot.asOf));
