@@ -798,3 +798,47 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+.hero-room[data-lights-dimmed="true"] {
+  --window-sky: #526976;
+  --window-horizon: #8e6653;
+  --window-hills: #615248;
+  --window-leaves: #a56243;
+  --window-leaves-light: #ca9254;
+  --window-rain: #b4c9d1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-window { animation: fadeIn 1s ease-out 380ms both; }
+
+  .desk-window-branches {
+    transform-origin: 44px 58px;
+    animation: window-branches 6.5s ease-in-out infinite alternate;
+  }
+
+  .desk-window-drop {
+    animation: window-rain linear infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .desk-window-rain path:nth-child(odd) {
+    transition: stroke 260ms ease-out, stroke-width 260ms ease-out;
+  }
+
+  .desk-window:hover .desk-window-rain path:nth-child(odd) {
+    stroke: #fff1dc;
+    stroke-width: 1.35;
+  }
+}
+
+@keyframes window-branches {
+  from { transform: skewX(-3deg); }
+  to { transform: skewX(4deg); }
+}
+
+@keyframes window-rain {
+  0% { opacity: 0; transform: translateY(-12px); }
+  24%, 68% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(25px); }
+}
