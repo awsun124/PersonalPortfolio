@@ -269,16 +269,22 @@
   animation: twinkle 8.4s ease-in-out var(--delay, 3s) infinite both;
 }
 
-/* Each cue gets a short turn in the same nine-second cycle. */
+/* Start the staggered cues after the longest constellation line draws in. */
 .constellation-idle-cue {
-  animation: constellationCue 9s ease-in-out var(--delay) infinite both;
+  --cue-start: calc(2.6s + var(--delay, 0s));
+  animation: constellationCue 3.5s ease-in-out var(--cue-start) infinite both;
   filter: drop-shadow(0 0 2px rgb(var(--accent) / 0.2));
+}
+
+.constellation-idle-cue.constellation-follow-up {
+  animation-delay: calc(var(--cue-start) + var(--cue-offset, 0.55s));
+  fill-opacity: 0.9;
 }
 
 .constellation-node-ripple {
   transform-box: fill-box;
   transform-origin: center;
-  animation: constellationRipple 9s ease-out var(--delay) infinite both;
+  animation: constellationRipple 3.5s ease-out var(--cue-start) infinite both;
 }
 
 @keyframes constellationCue {

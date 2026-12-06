@@ -113,10 +113,21 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         <circle cx="392" cy="69" r="3" />
         <circle cx="392" cy="118" r="3" />
       </g>
-      <path d="M60 25v10m-5-5h10" stroke="currentColor" strokeWidth="0.8"
-        className="constellation-glimmer" style={{ "--delay": "2.85s" } as CSSProperties} />
-      <path d="M392 64v10m-5-5h10" transform={towerTransform} stroke="currentColor" strokeWidth="0.8"
-        className="constellation-glimmer" style={{ "--delay": "9.15s" } as CSSProperties} />
+      <g fill="rgb(var(--accent))" className="constellation-idle-cue" style={{ "--delay": "2.33s" } as CSSProperties}>
+        <circle cx="252.9" cy="25" r="6" opacity="0.15" />
+        <circle cx="252.9" cy="25" r="2.5" opacity="0.8" />
+        <circle cx="252.9" cy="25" r="5" fill="none" stroke="currentColor" strokeWidth="0.8" className="constellation-node-ripple" />
+      </g>
+      <g transform={towerTransform} fill="rgb(var(--accent))" className="constellation-idle-cue"
+        style={{ "--delay": "0.58s" } as CSSProperties}>
+        <circle cx="410" cy="39" r="7" opacity="0.15" />
+        <circle cx="410" cy="39" r="3" />
+        <circle cx="410" cy="39" r="5" fill="none" stroke="rgb(var(--accent))" strokeWidth="0.8" className="constellation-node-ripple" />
+      </g>
+      <circle cx="267.5" cy="27.4" r="2.3" fill="rgb(var(--accent))"
+        className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "2.33s" } as CSSProperties} />
+      <circle cx="392" cy="118" r="2.3" transform={towerTransform} fill="rgb(var(--accent))"
+        className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "0.58s" } as CSSProperties} />
       <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
     </svg>
     <button type="button" className="tower-switch" onClick={onToggleLights}>

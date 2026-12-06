@@ -216,27 +216,34 @@ const ComputerConstellation = () => {
                 </g>
               ))}
               <g className="constellation-idle-cue" fill="rgb(var(--accent))" pointerEvents="none"
-                style={{ "--delay": "1.8s" } as CSSProperties}>
+                style={{ "--delay": "1.16s" } as CSSProperties}>
                 <circle cx="433" cy="87" r="5.6" opacity=".15" />
                 <circle cx="433" cy="87" r="2" opacity=".8" />
                 <circle cx="433" cy="87" r="4" fill="none" stroke="rgb(var(--accent))" strokeWidth=".65"
                   className="constellation-node-ripple" />
               </g>
+              <circle cx="420" cy="99" r="2.3" fill="rgb(var(--accent))" pointerEvents="none"
+                className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "1.16s" } as CSSProperties} />
             </g>
             <SceneLabel x={351.5} y={22} width={137}>Play lineup game</SceneLabel>
           </Link>
         </g>
         <g fill="rgb(var(--accent))" pointerEvents="none" aria-hidden="true">
           {[
-            { x: 104, y: 84, delay: "3s", points: "104,118 104,84 143,84" },
-            { x: 549, y: 139, delay: "6s", points: "508,139 549,139 549,173" },
-            { x: 303, y: 168, delay: "9s", points: "276,175 303,168 328,173 349,187" },
-          ].map(({ x, y, delay, points }) => (
-            <g key={x} className="constellation-idle-cue" style={{ "--delay": delay } as CSSProperties}>
-              <polyline points={points} fill="none" stroke="rgb(var(--accent))" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
-              <circle cx={x} cy={y} r="7" opacity="0.15" />
-              <circle cx={x} cy={y} r="2.5" opacity="0.8" />
-              <circle cx={x} cy={y} r="5" fill="none" stroke="rgb(var(--accent))" strokeWidth="0.8" className="constellation-node-ripple" />
+            { x: 104, y: 84, nextX: 104, nextY: 118, thirdX: 143, thirdY: 84, delay: "0s", points: "104,118 104,84 143,84" },
+            { x: 549, y: 139, nextX: 549, nextY: 173, thirdX: 508, thirdY: 139, delay: "1.75s", points: "508,139 549,139 549,173" },
+            { x: 303, y: 168, nextX: 328, nextY: 173, thirdX: 276, thirdY: 175, delay: "2.91s", points: "276,175 303,168 328,173 349,187" },
+          ].map(({ x, y, nextX, nextY, thirdX, thirdY, delay, points }) => (
+            <g key={x} style={{ "--delay": delay } as CSSProperties}>
+              <g className="constellation-idle-cue">
+                <polyline points={points} fill="none" stroke="rgb(var(--accent))" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
+                <circle cx={x} cy={y} r="7" opacity="0.15" />
+                <circle cx={x} cy={y} r="2.5" opacity="0.8" />
+                <circle cx={x} cy={y} r="5" fill="none" stroke="rgb(var(--accent))" strokeWidth="0.8" className="constellation-node-ripple" />
+              </g>
+              <circle cx={nextX} cy={nextY} r="2.3" className="constellation-idle-cue constellation-follow-up" />
+              <circle cx={thirdX} cy={thirdY} r="2.1" className="constellation-idle-cue constellation-follow-up"
+                style={{ "--cue-offset": "1.1s" } as CSSProperties} />
             </g>
           ))}
         </g>
