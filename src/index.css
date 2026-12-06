@@ -73,7 +73,8 @@
   }
 
   .space-background,
-  .project-background {
+  .project-background,
+  .lineup-shell {
     position: relative;
     isolation: isolate;
     overflow: clip;
@@ -181,7 +182,8 @@
 
 @media (min-width: 1024px) {
   .space-background,
-  .project-background {
+  .project-background,
+  .lineup-shell {
     padding-right: 13rem;
     padding-left: 1.5rem;
   }

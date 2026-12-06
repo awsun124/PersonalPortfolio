@@ -1,10 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SVGProps } from "react";
 import { FolderOpen, House, Mail, Menu, Route, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
+function BasketballIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3v18M5.7 5.7c4 2 4 10.6 0 12.6m12.6-12.6c-4 2-4 10.6 0 12.6" />
+    </svg>
+  );
+}
+
+const lineupPath = "/courtside-lineup";
 const navItems = [
   { label: "About", id: "about", icon: UserRound },
   { label: "Projects", id: "projects", icon: FolderOpen },
+  { label: "Lineup game", id: "lineup-game", icon: BasketballIcon, path: lineupPath },
   { label: "Journey", id: "journey", icon: Route },
   { label: "Contact", id: "contact", icon: Mail },
 ];
@@ -17,7 +28,7 @@ const Navbar = () => {
   useEffect(() => {
     setIsMenuOpen(false);
     if (location.pathname !== "/") {
-      setActiveSection("projects");
+      setActiveSection(location.pathname === lineupPath ? "lineup-game" : "projects");
       return;
     }
 
@@ -30,7 +41,8 @@ const Navbar = () => {
 
     const updateSection = () => {
       let current = "";
-      for (const { id } of navItems) {
+      for (const { id, path } of navItems) {
+        if (path) continue;
         const section = document.getElementById(id);
         if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.45) current = id;
       }
@@ -41,19 +53,19 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", updateSection);
   }, [location.pathname, location.hash]);
 
-  const links = navItems.map(({ label, id, icon: Icon }) => (
+  const links = navItems.map(({ label, id, icon: Icon, path }) => (
     <Link
       key={id}
-      to={`/#${id}`}
-      viewTransition={location.pathname !== "/"}
+      to={path ?? `/#${id}`}
+      viewTransition={location.pathname !== (path ?? "/")}
       onClick={() => {
         setIsMenuOpen(false);
-        if (location.pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
+        if (!path && location.pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
       }}
-      aria-current={activeSection === id ? "location" : undefined}
-      className={`flex items-center gap-3 rounded-full px-5 py-4 text-base transition-colors ${activeSection === id ? "bg-accent/10 text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+      aria-current={activeSection === id ? (path ? "page" : "location") : undefined}
+      className={`flex items-center gap-3 rounded-full px-5 py-4 text-base transition-colors ${activeSection === id ? "bg-accent/10 text-accent" : path ? "text-muted-foreground hover:bg-accent/10 hover:text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
     >
-      <Icon className="w-5 h-5" aria-hidden="true" />{label}
+      <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />{label}
     </Link>
   ));
 

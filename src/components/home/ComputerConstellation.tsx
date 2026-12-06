@@ -120,7 +120,7 @@ const ComputerConstellation = () => {
 
   return (
     <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
-      <svg viewBox="40 12 560 553" fill="none" className="w-full h-auto">
+      <svg viewBox="40 0 560 565" fill="none" className="w-full h-auto">
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
@@ -198,31 +198,34 @@ const ComputerConstellation = () => {
           <polygon points={figureOutline} fill="transparent" className="monitor-hit" />
           <SceneLabel x={257} y={303} width={98}>About me</SceneLabel>
         </a>
-        <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
-          <rect className="basketball-hit" x="325" y="13" width="190" height="125" rx="4" />
-          <g className="basketball-art" transform="translate(420 87) scale(1.25) translate(-420 -87)" aria-hidden="true">
-            {basketballLines.map((path, index) => (
-              <path key={path} d={path} pathLength="1" stroke="currentColor"
-                strokeWidth={index === 0 || index === 5 ? 1.15 : .8}
-                strokeLinecap="round" strokeLinejoin="round" className="constellation-line"
-                style={{ "--delay": `${0.55 + index * .08}s` } as CSSProperties} />
-            ))}
-            {basketballStars.map(([x, y], index) => (
-              <g key={`${x},${y}`} className="constellation-star"
-                style={{ "--delay": `${0.35 + index * .055}s` } as CSSProperties}>
-                <circle cx={x} cy={y} r="4.1" fill="currentColor" opacity=".07" />
-                <circle cx={x} cy={y} r="1.45" fill="currentColor" opacity=".9" />
-              </g>
-            ))}
-          </g>
-          <path d="M441 60v9m-4.5-4.5h9" stroke="rgb(var(--accent))" strokeWidth="1.1"
-            className="constellation-glimmer" data-bright="true" style={{ "--delay": "1.8s" } as CSSProperties} aria-hidden="true" />
-          <g className="basketball-label constellation-star" aria-hidden="true"
-            style={{ "--delay": "1.15s" } as CSSProperties}>
-            <path d="M420 48v6" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
-            <SceneLabel x={329} y={14} width={182} height={34}>Play lineup game</SceneLabel>
-          </g>
-        </Link>
+        <g transform="translate(-83 -10)">
+          <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
+            <rect className="basketball-hit" x="325" y="13" width="190" height="38" rx="4" />
+            <rect className="basketball-hit" x="380" y="51" width="80" height="87" rx="4" />
+            <g className="basketball-art" transform="translate(420 87) scale(1.25) translate(-420 -87)" aria-hidden="true">
+              {basketballLines.map((path, index) => (
+                <path key={path} d={path} pathLength="1" stroke="currentColor"
+                  strokeWidth={index === 0 || index === 5 ? 1.15 : .8}
+                  strokeLinecap="round" strokeLinejoin="round" className="constellation-line"
+                  style={{ "--delay": `${0.55 + index * .08}s` } as CSSProperties} />
+              ))}
+              {basketballStars.map(([x, y], index) => (
+                <g key={`${x},${y}`} className="constellation-star"
+                  style={{ "--delay": `${0.35 + index * .055}s` } as CSSProperties}>
+                  <circle cx={x} cy={y} r="4.1" fill="currentColor" opacity=".07" />
+                  <circle cx={x} cy={y} r="1.45" fill="currentColor" opacity=".9" />
+                </g>
+              ))}
+            </g>
+            <path d="M441 60v9m-4.5-4.5h9" stroke="rgb(var(--accent))" strokeWidth="1.1"
+              className="constellation-glimmer" data-bright="true" style={{ "--delay": "1.8s" } as CSSProperties} aria-hidden="true" />
+            <g className="basketball-label constellation-star" aria-hidden="true"
+              style={{ "--delay": "1.15s" } as CSSProperties}>
+              <path d="M420 48v6" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
+              <SceneLabel x={329} y={14} width={182} height={34}>Play lineup game</SceneLabel>
+            </g>
+          </Link>
+        </g>
         <g fill="rgb(var(--accent))" pointerEvents="none" aria-hidden="true">
           {[
             { x: 104, y: 84, delay: "3s", points: "104,118 104,84 143,84" },
