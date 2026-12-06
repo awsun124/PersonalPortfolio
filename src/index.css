@@ -336,8 +336,8 @@
 }
 
 .basketball-art {
-  color: rgb(var(--accent));
-  transition: filter 180ms ease;
+  opacity: .82;
+  transition: opacity 180ms ease;
 }
 
 .basketball-caption-hit { pointer-events: none; }
@@ -350,7 +350,7 @@
 
 .basketball-link:hover .basketball-art,
 .basketball-link:focus-visible .basketball-art {
-  filter: drop-shadow(0 0 2px rgb(var(--accent) / .35));
+  opacity: 1;
 }
 
 .basketball-link:focus-visible .basketball-hit:not(.basketball-caption-hit) {
