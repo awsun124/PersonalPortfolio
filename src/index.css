@@ -401,7 +401,7 @@ html:active-view-transition {
   }
 }
 
-.constellation-cursor {
+.constellation-cursor, .constellation-pointer-trail {
   display: none;
 }
 
@@ -425,8 +425,18 @@ html:active-view-transition {
     color: rgb(var(--accent));
   }
 
-  .constellation-cursor span,
-  .constellation-cursor svg {
+  .constellation-pointer-trail {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 59;
+    pointer-events: none;
+    color: rgb(var(--accent));
+  }
+
+  .constellation-cursor span {
     position: absolute;
     opacity: 0;
     transition: opacity 240ms ease;
@@ -440,9 +450,6 @@ html:active-view-transition {
     background: currentColor;
   }
 
-  .constellation-cursor svg { transform: translate(6px, -21px); }
   .constellation-cursor[data-visible] span { opacity: .7; }
   .constellation-cursor[data-interactive] span { opacity: .86; }
-  .constellation-cursor[data-scrolling] svg { opacity: .42; }
-  .constellation-cursor[data-scroll-suppressed] svg { transition: none; }
 }

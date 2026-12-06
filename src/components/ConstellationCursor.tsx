@@ -1,50 +1,79 @@
 import { useEffect, useRef } from "react";
 
 const targetSelector = "a[href], button:enabled, summary";
+const trailSize = 8;
+const fadeDuration = 460;
+
+type Point = { x: number; y: number };
+type Sample = Point & { time: number };
 
 export default function ConstellationCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const cursor = cursorRef.current;
-    if (!cursor) return;
+    const trail = trailRef.current;
+    if (!cursor || !trail) return;
 
     const enabled = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    let position: { x: number; y: number } | undefined;
+    const segments = [...trail.querySelectorAll("line")];
+    const stars = [...trail.querySelectorAll("circle")];
+    let position: Point | undefined;
+    let samples: Sample[] = [];
+    let cursorDirty = false;
     let frame = 0;
-    let wheelAt = -Infinity;
-    let fadeTimer: number | undefined;
 
-    const draw = () => {
+    const clearTrail = () => {
+      samples = [];
+      trail.style.visibility = "hidden";
+    };
+
+    const draw = (now: number) => {
       frame = 0;
       if (!position) return;
-      const { x, y } = position;
-      const target = document.elementFromPoint(x, y);
-      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      cursor.toggleAttribute("data-visible", true);
-      cursor.toggleAttribute("data-interactive", Boolean(target?.closest(targetSelector)));
+
+      if (cursorDirty) {
+        const { x, y } = position;
+        const target = document.elementFromPoint(x, y);
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        cursor.toggleAttribute("data-visible", true);
+        cursor.toggleAttribute("data-interactive", Boolean(target?.closest(targetSelector)));
+        cursorDirty = false;
+      }
+
+      samples = samples.filter(({ time }) => now - time < fadeDuration);
+      trail.style.visibility = samples.length > 1 ? "visible" : "hidden";
+      for (let index = 0; index < trailSize; index++) {
+        const sample = samples[index];
+        const opacity = sample ? Math.max(0, 1 - (now - sample.time) / fadeDuration) ** 2 : 0;
+        const star = stars[index];
+        const segment = segments[index];
+        if (sample) {
+          const next = samples[index + 1] ?? position;
+          star.setAttribute("cx", String(sample.x));
+          star.setAttribute("cy", String(sample.y));
+          segment.setAttribute("x1", String(sample.x));
+          segment.setAttribute("y1", String(sample.y));
+          segment.setAttribute("x2", String(next.x));
+          segment.setAttribute("y2", String(next.y));
+        }
+        star.setAttribute("opacity", String(.82 * opacity));
+        segment.setAttribute("opacity", String(.65 * opacity));
+      }
+
+      if (samples.length > 0) queueDraw();
     };
 
     const queueDraw = () => {
       if (!frame) frame = window.requestAnimationFrame(draw);
     };
 
-    const stopScrolling = () => {
-      wheelAt = -Infinity;
-      cursor.removeAttribute("data-scrolling");
-      window.clearTimeout(fadeTimer);
-    };
-
-    const press = () => {
-      cursor.setAttribute("data-scroll-suppressed", "");
-      stopScrolling();
-    };
-
     const hide = () => {
       position = undefined;
       cursor.removeAttribute("data-visible");
       cursor.removeAttribute("data-interactive");
-      stopScrolling();
+      clearTrail();
     };
 
     const move = (event: PointerEvent) => {
@@ -52,29 +81,27 @@ export default function ConstellationCursor() {
         hide();
         return;
       }
-      position = { x: event.clientX, y: event.clientY };
-      queueDraw();
-    };
-
-    const wheel = (event: WheelEvent) => {
-      if (enabled.matches && !event.ctrlKey) {
-        cursor.removeAttribute("data-scroll-suppressed");
-        wheelAt = performance.now();
+      const next = { x: event.clientX, y: event.clientY };
+      const last = samples[samples.length - 1];
+      const distance = last ? Math.hypot(next.x - last.x, next.y - last.y) : Infinity;
+      if (distance > 140) clearTrail();
+      if (event.buttons === 0 && distance >= 14) {
+        samples.push({ ...next, time: performance.now() });
+        if (samples.length > trailSize) samples.shift();
       }
+      position = next;
+      cursorDirty = true;
+      queueDraw();
     };
 
     const scroll = () => {
-      if (!enabled.matches || !position) return;
+      if (!position) return;
+      cursorDirty = true;
       queueDraw();
-      if (performance.now() - wheelAt > 150) return;
-      cursor.setAttribute("data-scrolling", "");
-      window.clearTimeout(fadeTimer);
-      fadeTimer = window.setTimeout(stopScrolling, 150);
     };
 
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("wheel", wheel, { passive: true });
-    window.addEventListener("pointerdown", press, { passive: true });
+    window.addEventListener("pointerdown", clearTrail, { passive: true });
     window.addEventListener("scroll", scroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", hide);
     window.addEventListener("blur", hide);
@@ -82,26 +109,28 @@ export default function ConstellationCursor() {
 
     return () => {
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("wheel", wheel);
-      window.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerdown", clearTrail);
       window.removeEventListener("scroll", scroll);
       document.documentElement.removeEventListener("pointerleave", hide);
       window.removeEventListener("blur", hide);
       enabled.removeEventListener("change", hide);
       window.cancelAnimationFrame(frame);
-      window.clearTimeout(fadeTimer);
     };
   }, []);
 
   return (
-    <div ref={cursorRef} className="constellation-cursor" aria-hidden="true">
-      <span />
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <path d="M10 5 28 11 23 29" stroke="currentColor" strokeWidth=".7" />
-        <circle cx="10" cy="5" r="1.3" fill="currentColor" />
-        <circle cx="28" cy="11" r="1.8" fill="currentColor" />
-        <circle cx="23" cy="29" r="1.25" fill="currentColor" />
+    <>
+      <svg ref={trailRef} className="constellation-pointer-trail" aria-hidden="true" focusable="false">
+        {Array.from({ length: trailSize }, (_, index) => (
+          <line key={index} stroke="currentColor" strokeWidth=".8" strokeLinecap="round" opacity="0" />
+        ))}
+        {Array.from({ length: trailSize }, (_, index) => (
+          <circle key={index} r={index % 3 === 0 ? 2 : 1.4} fill="currentColor" opacity="0" />
+        ))}
       </svg>
-    </div>
+      <div ref={cursorRef} className="constellation-cursor" aria-hidden="true">
+        <span />
+      </div>
+    </>
   );
 }
