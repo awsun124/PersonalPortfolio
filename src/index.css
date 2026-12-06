@@ -532,39 +532,6 @@ html:active-view-transition {
 
 .headphones-panel li { border-top: 1px solid hsl(var(--border)); }
 .headphones-panel a { min-height: 50px; padding: .42rem .85rem; }
-.headphones-panel a:hover, .headphones-panel header button:hover, .headphones-recommend:hover { background: rgb(var(--accent) / .07); }
+.headphones-panel a:hover, .headphones-panel header button:hover { background: rgb(var(--accent) / .07); }
 .headphones-panel a svg { flex: none; color: rgb(var(--accent)); }
 .headphones-panel small { display: block; color: hsl(var(--muted-foreground)); }
-
-.headphones-panel .headphones-recommend {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: .5rem;
-  padding: .45rem .85rem;
-  min-height: 44px;
-  border-top: 1px solid hsl(var(--border));
-  border-radius: 0 0 .65rem .65rem;
-  color: rgb(var(--accent));
-  font-size: .875rem;
-  font-weight: 700;
-}
-
-.headphones-form-body { padding: .75rem .85rem; border-top: 1px solid hsl(var(--border)); }
-.headphones-form { display: grid; gap: .7rem; }
-.headphones-form label { display: grid; gap: .2rem; font-size: .875rem; font-weight: 700; }
-.headphones-form label small { color: hsl(var(--muted-foreground)); font-weight: 400; }
-.headphones-form label input {
-  width: 100%;
-  min-height: 42px;
-  padding: .35rem .5rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: .3rem;
-  background: hsl(var(--background));
-  font-weight: 400;
-}
-.headphones-form p { color: rgb(var(--accent)); font-size: .875rem; }
-.headphones-send { min-height: 42px; border-radius: .3rem; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: .875rem; }
-.headphones-send:disabled { opacity: .6; }
-.headphones-back { min-height: 38px; margin-top: .2rem; color: rgb(var(--accent)); font-size: .85rem; }
-.headphones-back:hover { text-decoration: underline; }

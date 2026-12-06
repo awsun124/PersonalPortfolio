@@ -1,6 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, X } from "lucide-react";
-import SongRecommendation from "./SongRecommendation";
+import { ArrowUpRight, X } from "lucide-react";
 
 const songs = [
   { title: "Big Plans", artist: "Why Don’t We", url: "https://www.youtube.com/watch?v=EWguUJtesrs" },
@@ -12,8 +11,23 @@ export default function OnRepeat() {
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const hoverOpened = useRef(false);
+  const closeTimer = useRef<number>();
   const [open, setOpen] = useState(false);
-  const [recommending, setRecommending] = useState(false);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
+
+  const scheduleClose = () => {
+    cancelClose();
+    if (hoverOpened.current) {
+      closeTimer.current = window.setTimeout(() => {
+        hoverOpened.current = false;
+        setOpen(false);
+      }, 160);
+    }
+  };
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -27,10 +41,10 @@ export default function OnRepeat() {
     };
 
     place();
-    panel.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (!hoverOpened.current) panel.scrollIntoView({ block: "nearest", behavior: "instant" });
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [open, recommending]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,8 +52,9 @@ export default function OnRepeat() {
     const dismiss = (event: PointerEvent) => {
       if (!(event.target instanceof Node)) return;
       if (triggerRef.current?.contains(event.target) || panelRef.current?.contains(event.target)) return;
+      cancelClose();
+      hoverOpened.current = false;
       setOpen(false);
-      setRecommending(false);
     };
 
     document.addEventListener("pointerdown", dismiss);
@@ -47,9 +62,10 @@ export default function OnRepeat() {
   }, [open]);
 
   const close = () => {
+    cancelClose();
+    hoverOpened.current = false;
     triggerRef.current?.focus();
     setOpen(false);
-    setRecommending(false);
   };
 
   return (
@@ -60,36 +76,44 @@ export default function OnRepeat() {
       }
     }}>
       <button ref={triggerRef} type="button" className="headphones-trigger" aria-expanded={open}
-        aria-controls={panelId} onClick={() => { setOpen(!open); if (open) setRecommending(false); }}>
+        aria-controls={panelId}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "mouse") return;
+          cancelClose();
+          if (!open) {
+            hoverOpened.current = true;
+            setOpen(true);
+          }
+        }}
+        onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
+        onClick={(event) => {
+          if (hoverOpened.current && event.detail !== 0) return;
+          cancelClose();
+          hoverOpened.current = false;
+          setOpen(!open);
+        }}>
         <span>On repeat</span>
       </button>
-      <section ref={panelRef} id={panelId} className="headphones-panel" hidden={!open} aria-labelledby={panelId + "-title"}>
+      <section ref={panelRef} id={panelId} className="headphones-panel" hidden={!open} aria-labelledby={panelId + "-title"}
+        onPointerEnter={cancelClose}
+        onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}>
         <header>
-          <h2 id={panelId + "-title"}>{recommending ? "Recommend me a song" : "On repeat"}</h2>
+          <h2 id={panelId + "-title"}>On repeat</h2>
           <button type="button" onClick={close} aria-label="Close On repeat"><X size={17} aria-hidden="true" /></button>
         </header>
-        {recommending ? (
-          <SongRecommendation onBack={() => setRecommending(false)} />
-        ) : (
-          <>
-            <ul>
-              {songs.map(({ title, artist, lang, url }) => (
-                <li key={title}>
-                  <a href={url} target="_blank" rel="noopener noreferrer">
-                    <span>
-                      <strong lang={lang}>{title}</strong>
-                      <small>{artist}</small>
-                    </span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="headphones-recommend" onClick={() => setRecommending(true)}>
-              <Mail size={16} aria-hidden="true" /> Recommend me a song
-            </button>
-          </>
-        )}
+        <ul>
+          {songs.map(({ title, artist, lang, url }) => (
+            <li key={title}>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                <span>
+                  <strong lang={lang}>{title}</strong>
+                  <small>{artist}</small>
+                </span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
