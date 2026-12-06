@@ -4,6 +4,13 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import ComputerConstellation from "@/components/home/ComputerConstellation";
 import BackpackSketch from "@/components/home/BackpackSketch";
 
+const ExploreHint = ({ className }: { className: string }) => (
+  <p className={`hero-explore-hint ${className}`}>
+    <span className="hidden [@media(hover:hover)]:inline"><strong>Hover over objects</strong> to explore and find games</span>
+    <span className="[@media(hover:hover)]:hidden"><strong>Tap objects</strong> to explore and find games</span>
+  </p>
+);
+
 const Hero = () => {
   const [lightsDimmed, setLightsDimmed] = useState(false);
   const cableId = useId();
@@ -77,6 +84,7 @@ const Hero = () => {
       <p className="text-muted-foreground text-lg sm:text-xl xl:text-2xl leading-relaxed max-w-xl">
         I study Computer Science and Statistics at Duke. Unfamiliarity motivates me to explore. Building and innovating lets me turn that curiosity into something real through code, AI, and machine learning.
       </p>
+      <ExploreHint className="relative mt-6 self-start lg:hidden" />
       <BackpackSketch lightsDimmed={lightsDimmed} onToggleLights={() => setLightsDimmed((dimmed) => !dimmed)} />
       <div className="flex flex-wrap items-center gap-5 mt-5 lg:mt-auto lg:pt-4">
         <a href="#projects" className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-4 text-base sm:text-lg font-medium hover:bg-primary/90 transition-colors">
@@ -87,6 +95,7 @@ const Hero = () => {
         </a>
       </div>
     </div>
+    <ExploreHint className="pointer-events-none absolute left-[60%] top-8 z-20 hidden -translate-x-1/2 lg:block" />
     <ComputerConstellation />
   </section>
   );
