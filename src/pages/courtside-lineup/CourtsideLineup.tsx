@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpRight, Plus, Search, Shuffle, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronDown, Plus, Search, Shuffle, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { assignLineup, budget, canDraft, completeLineup, defenseGames, emptyDraft, lineupProfile, lineupSize, players, positions, season, simulateSeason, snapshotDate, strongestSkill, totalGames, type Player } from "./lineup-model";
@@ -243,11 +243,25 @@ const CourtsideLineup = () => {
         )}
 
         <details className="lineup-method">
-          <summary>How the projection works</summary>
-          <p>Roster listings determine position eligibility. Players listed as guards can fill either guard slot, and listed forwards can fill either forward slot unless the source specifies a narrower position.</p>
-          <p>The player pool and opponent ratings use a {season} ESPN box-score and results snapshot through {snapshotDate}. Draft prices use the same player rating as the projection, including offensive production, minutes, and defense. Prior-season performance helps stabilize short samples when available. Each starter plays 34 minutes, league-average reserves fill the bench, and the schedule pairs you with all 30 teams.</p>
-          <p>Defense adds a measured on/off adjustment from {defenseGames} of {totalGames} games with verified substitution stints. It compares opponent points per shot, how often they shoot within six feet, and how often those shots go in with a player on and off the floor. The adjustment is capped and shrunk toward zero on small samples. Teammates and opponents can affect the split.</p>
-          <p>The lineup profile compares your players’ per-minute box-score rates to the NBA average. Shot blocking tracks blocks, one part of defense. The lineup profile is descriptive. The win range describes variation across games at those ratings. Chemistry, injuries, and model uncertainty are outside the estimate.</p>
+          <summary>How the projection works <ChevronDown size={18} aria-hidden="true" /></summary>
+          <div className="lineup-method-body">
+            <dl>
+              <div>
+                <dt>Player ratings</dt>
+                <dd>Box scores, minutes, and prior-season stats shape ratings and draft prices.</dd>
+              </div>
+              <div>
+                <dt>Defense</dt>
+                <dd>Opponent shooting with each player on and off the floor, including how often they get to the rim.</dd>
+              </div>
+              <div>
+                <dt>Season</dt>
+                <dd>82 games against all 30 teams, with home court and a league-average bench.</dd>
+              </div>
+            </dl>
+            <p>ESPN data through {snapshotDate} · {defenseGames} of {totalGames} games usable for defense</p>
+            <p>The win range reflects game-to-game variation. Injuries and chemistry are outside the estimate.</p>
+          </div>
         </details>
       </main>
     </div>
