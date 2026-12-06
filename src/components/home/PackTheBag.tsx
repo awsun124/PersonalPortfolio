@@ -10,6 +10,45 @@ const pieces = [
   { name: "Laptop", color: "#866b30", shape: ["####", ".#.."] },
 ];
 
+const layouts = [
+  ".####./.#####/######/######/####..",
+  ".#####/######/.####./######/.##.##",
+  "..####/######/#####./######/#..###",
+  "######/######/#####./#####./.#..##",
+  "###.##/.#####/######/######/##.#..",
+  "##.##./#####./######/######/####..",
+  ".#####/######/.#####/######/.##..#",
+  "######/######/######/.####./...###",
+  "#.###./#####./######/#####./#####.",
+  "###.../.#####/######/######/###.##",
+  ".#####/#####./.#####/#####./#####.",
+  "#####./#####./######/######/...###",
+  "...###/.#####/######/######/.#####",
+  ".#####/#####./######/######/#.##..",
+  "###.#./.#####/######/######/##..##",
+  ".#####/.####./######/######/####..",
+  "###.../#####./######/######/#.####",
+  "#####./.#####/#####./#####./#####.",
+  "...##./#####./######/######/######",
+  ".#####/.#####/######/######/###...",
+  "#.#.#./######/######/######/#.##.#",
+  "#####./######/######/.#####/.#..##",
+  "####../#####./######/######/####..",
+  ".###.#/######/######/#####./###.#.",
+  "###.#./.#####/.#####/######/####.#",
+  "#####./.####./######/######/.#.###",
+  "#.####/#####./#####./######/##.#.#",
+  "#####./#####./######/#####./####..",
+  "##..##/#####./######/######/.#.###",
+  ".#####/######/######/.####./.##.##",
+  "######/######/#####./.#####/.#.##.",
+];
+
+function localDay() {
+  const now = new Date();
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000;
+}
+
 function pieceCells(piece: number, turns: number) {
   let points = pieces[piece].shape.flatMap((row, y) =>
     Array.from(row).flatMap((cell, x) => cell === "#" ? [{ x, y }] : []),
@@ -24,7 +63,8 @@ function pieceCells(piece: number, turns: number) {
 const PackTheBag = () => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const bag = [".####.", ".#####", "######", "######", "####.."];
+  const [day, setDay] = useState(localDay);
+  const bag = layouts[day % layouts.length].split("/");
   const width = bag[0].length;
   const cells = bag.join("").split("").map((cell) => cell === "#");
   const [selected, setSelected] = useState<number | null>(null);
@@ -91,6 +131,11 @@ const PackTheBag = () => {
   return (
     <>
       <button type="button" className="pack-trigger" aria-haspopup="dialog" onClick={() => {
+        const today = localDay();
+        if (today !== day) {
+          reset();
+          setDay(today);
+        }
         dialog.current?.showModal();
         setOpen(true);
       }}>
@@ -102,6 +147,7 @@ const PackTheBag = () => {
       }}>
         <header className="flex items-center justify-between gap-4">
           <div>
+            <p className="text-xs text-muted-foreground">Daily packing puzzle</p>
             <h2 id="pack-title" className="text-2xl">Pack the bag</h2>
           </div>
           <button type="button" aria-label="Close puzzle" className="rounded p-2" onClick={() => dialog.current?.close()}>
