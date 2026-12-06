@@ -11,15 +11,14 @@ import sys
 from defense_stints import summarize_defense
 from positions import can_fill_draft
 
-RATING_VERSION = 5
+RATING_VERSION = 6
 
-def used_actions(row):
-    return row['field_goals_attempted'] + .44 * row['free_throws_attempted'] + row['turnovers']
+def scoring_value(row):
+    return row['points'] - .78 * (row['field_goals_attempted'] + .44 * row['free_throws_attempted'])
 
 
 def contribution(row):
-    return (row['points'] - .78 * (row['field_goals_attempted'] + .44 * row['free_throws_attempted'])
-            + .27 * row['rebounds'] + .72 * row['assists']
+    return (scoring_value(row) + .27 * row['rebounds'] + .72 * row['assists']
             + .85 * row['steals'] + .65 * row['blocks'] - .95 * row['turnovers'])
 
 def build_snapshot(boxes, results, positions):
@@ -48,8 +47,7 @@ def build_snapshot(boxes, results, positions):
         'shotBlocking': 'blocks',
     }
     total_minutes = sum(row['minutes'] for rows in players.values() for row in rows)
-    league_action_rate = sum(used_actions(row) for rows in players.values() for row in rows) / total_minutes
-    starter_action_budget = round(league_action_rate * 34 * 5)
+    league_scoring_rate = sum(scoring_value(row) for rows in players.values() for row in rows) / total_minutes
     skill_rates = {
         skill: sum(row[stat] for rows in players.values() for row in rows) / total_minutes
         for skill, stat in skill_stats.items()
@@ -70,21 +68,22 @@ def build_snapshot(boxes, results, positions):
         if previous:
             prior_minutes = previous['minutes'] / previous['games']
             prior_production = contribution(previous) / previous['games']
-            prior_actions = used_actions(previous) / previous['games']
+            prior_scoring = scoring_value(previous) / previous['games']
         else:
             prior_games = 10
             prior_minutes = 18
             prior_production = league_rate * prior_minutes
-            prior_actions = league_action_rate * prior_minutes
+            prior_scoring = league_scoring_rate * prior_minutes
 
         role_minutes = (minutes + prior_minutes * prior_games) / (played + prior_games)
         per_game_value = (sum(map(contribution, rows)) + prior_production * prior_games) / (played + prior_games)
-        weighted_minutes = minutes + prior_minutes * prior_games
-        action_demand = round(34 * (sum(map(used_actions, rows)) + prior_actions * prior_games) / weighted_minutes)
+        per_game_scoring = (sum(map(scoring_value, rows)) + prior_scoring * prior_games) / (played + prior_games)
 
         # Carry over demonstrated production while only partly crediting the
         # extra minutes a reserve would receive in a fictional starting role.
-        starter_value = per_game_value + .35 * league_rate * max(0, 34 - role_minutes)
+        reserve_minutes = .35 * max(0, 34 - role_minutes)
+        starter_value = per_game_value + league_rate * reserve_minutes
+        scoring_impact = max(0, per_game_scoring + league_scoring_rate * reserve_minutes - 34 * league_scoring_rate)
         defense = summarize_defense(rows)
         impact = starter_value - 34 * league_rate + defense['impact']
         cost = round(max(7, min(40, 14 + 2.35 * impact + .28 * max(0, role_minutes - 24))))
@@ -95,13 +94,13 @@ def build_snapshot(boxes, results, positions):
             for skill, stat in skill_stats.items()
         }
         pool.append(dict(id=player_id, name=latest['name'], team=teams[latest['team_id']],
-                         impact=round(impact, 2), skills=skills, cost=cost, defense=defense, positions=positions[player_id], actionDemand=action_demand,
+                         impact=round(impact, 2), skills=skills, cost=cost, defense=defense, positions=positions[player_id], scoringImpact=round(scoring_impact, 2),
                          pointsPerGame=round(sum(row['points'] for row in rows) / played, 1),
                          minutesPerGame=round(minutes / played, 1), gamesPlayed=played))
 
     pool.sort(key=lambda player: player['impact'], reverse=True)
     coverage = len({row['game_id'] for row in boxes['players'] if 'defense' in row})
-    snapshot = dict(ratingVersion=RATING_VERSION, starterActionBudget=starter_action_budget, defenseGames=coverage, totalGames=len(results['games']), asOf=results['coverage']['end'], season=f'{season_start}–{season_end}', players=pool,
+    snapshot = dict(ratingVersion=RATING_VERSION, defenseGames=coverage, totalGames=len(results['games']), asOf=results['coverage']['end'], season=f'{season_start}–{season_end}', players=pool,
                     opponents=[dict(name=name, margin=round(sum(margins[key]) / (len(margins[key]) + 10), 2))
                                for key, name in sorted(teams.items(), key=lambda team: team[1])],
                     homeAdvantage=round(statistics.mean(game['home']['points'] - game['away']['points']

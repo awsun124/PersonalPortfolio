@@ -2,7 +2,7 @@ import snapshot from "./lineup-snapshot.json";
 
 export const players = snapshot.players;
 export const season = snapshot.season;
-export const { defenseGames, totalGames, starterActionBudget } = snapshot;
+export const { defenseGames, totalGames } = snapshot;
 export const snapshotDate = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
 }).format(new Date(snapshot.asOf));
@@ -14,10 +14,12 @@ export const lineupSize = positions.length;
 export type DraftSlots = (Player | null)[];
 export const emptyDraft = (): DraftSlots => positions.map(() => null);
 
-// Each extra shot or turnover competes with a teammate's offense. This
-// conservative penalty is in hundredths of the individual impact rating.
-const excessActionPenalty = 55;
-const actionPenalty = (actions: number) => Math.max(0, actions - starterActionBudget) * excessActionPenalty;
+// Above-average scoring has diminishing returns when multiple players share
+// the offense. Other parts of the individual rating retain their full credit.
+function sharedScoringRating(impact: number, scoring: number) {
+  const discount = 0.45 * scoring * scoring / (1000 + scoring);
+  return impact - discount;
+}
 
 const fullMask = (1 << lineupSize) - 1;
 const eligibleSlots = (player: Player) => positions.flatMap((position, slot) => player.positions.includes(position) ? [slot] : []);
@@ -95,16 +97,17 @@ export function canDraft(player: Player, lineup: Player[], credits: number, slot
 
 function optimizeDraft(required: Player[], pool: Player[]): DraftSlots | undefined {
   // For the same occupied slots and cost, a draft is dominated if another
-  // has at least as much impact and takes up less of the shared shot budget.
-  type Draft = { impact: number; actions: number; slots: DraftSlots };
+  // has at least as much impact and relies less on overlapping scoring.
+  type Draft = { impact: number; scoring: number; slots: DraftSlots };
   const emptyStates = () => Array.from({ length: fullMask + 1 }, () => new Map<number, Draft[]>());
   let drafts = emptyStates();
-  drafts[0].set(0, [{ impact: 0, actions: 0, slots: emptyDraft() }]);
+  drafts[0].set(0, [{ impact: 0, scoring: 0, slots: emptyDraft() }]);
   for (const player of [...required, ...pool.filter((candidate) => !required.includes(candidate))]) {
     const locked = required.includes(player);
     const next = locked ? emptyStates() : drafts;
     const eligible = eligibleSlots(player);
     const value = Math.round(player.impact * 100);
+    const scoringValue = Math.round(player.scoringImpact * 100);
     for (let mask = fullMask - 1; mask >= 0; mask--) {
       for (const [cost, entries] of drafts[mask]) {
         const total = cost + player.cost;
@@ -115,13 +118,13 @@ function optimizeDraft(required: Player[], pool: Player[]): DraftSlots | undefin
           const target = next[mask | bit];
           let options = target.get(total) ?? [];
           for (const draft of entries) {
-            const actions = draft.actions + player.actionDemand;
+            const scoring = draft.scoring + scoringValue;
             const impact = draft.impact + value;
-            if (options.some((entry) => entry.actions <= actions && entry.impact >= impact)) continue;
-            options = options.filter((entry) => entry.actions < actions || entry.impact > impact);
+            if (options.some((entry) => entry.scoring <= scoring && entry.impact >= impact)) continue;
+            options = options.filter((entry) => entry.scoring < scoring || entry.impact > impact);
             const slots = [...draft.slots];
             slots[slot] = player;
-            options.push({ impact, actions, slots });
+            options.push({ impact, scoring, slots });
           }
           if (options.length) target.set(total, options);
         }
@@ -133,7 +136,7 @@ function optimizeDraft(required: Player[], pool: Player[]): DraftSlots | undefin
   let highestScore = -Infinity;
   for (const draftsAtCost of drafts[fullMask].values()) {
     for (const draft of draftsAtCost) {
-      const score = draft.impact - actionPenalty(draft.actions);
+      const score = sharedScoringRating(draft.impact, draft.scoring);
       if (score > highestScore) {
         highestScore = score;
         best = draft;
@@ -152,11 +155,9 @@ const winProbability = (margin: number) => 1 / (1 + Math.exp(-margin / 7.5));
 
 export function simulateSeason(lineup: Player[]) {
   // Five starters play 34 minutes each. League-average reserves fill the other 70.
-  const actionsRequested = lineup.reduce((total, player) => total + player.actionDemand, 0);
-  const excessActions = Math.max(0, actionsRequested - starterActionBudget);
-  const overlapAdjustment = actionPenalty(actionsRequested) / 100 * 0.65;
-  const rating = lineup.reduce((total, player) => total + Math.round(player.impact * 100), 0) / 100 * 0.65
-    - overlapAdjustment;
+  const impact = lineup.reduce((total, player) => total + Math.round(player.impact * 100), 0);
+  const scoring = lineup.reduce((total, player) => total + Math.round(player.scoringImpact * 100), 0);
+  const rating = sharedScoringRating(impact, scoring) / 100 * 0.65;
   const seasonOpponents = snapshot.opponents.map((team, index) => ({
     team,
     index,
@@ -204,7 +205,7 @@ export function simulateSeason(lineup: Player[]) {
     .slice(0, 3)
     .map((team) => ({ name: team.name, chance: winProbability(rating - team.margin) }));
 
-  return { expectedWins, low, high, distribution, toughest, schedule, actionsRequested, excessActions, overlapAdjustment };
+  return { expectedWins, low, high, distribution, toughest, schedule };
 }
 
 export function bestBudgetLineup() {

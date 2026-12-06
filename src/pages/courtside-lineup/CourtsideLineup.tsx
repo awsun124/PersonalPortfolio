@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronDown, Plus, Search, Shuffle, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { assignLineup, budget, canDraft, completeLineup, defenseGames, emptyDraft, lineupProfile, lineupSize, players, positions, season, simulateSeason, snapshotDate, starterActionBudget, strongestSkill, totalGames, type Player } from "./lineup-model";
+import { assignLineup, budget, canDraft, completeLineup, defenseGames, emptyDraft, lineupProfile, lineupSize, players, positions, season, simulateSeason, snapshotDate, strongestSkill, totalGames, type Player } from "./lineup-model";
 import DailyBenchmark from "./DailyBenchmark";
 import PersonalLeaderboard from "./PersonalLeaderboard";
 import { lineupKeyOf, rankSavedLineups, readSavedLineups, writeSavedLineups } from "./saved-lineups";
@@ -234,13 +234,6 @@ const CourtsideLineup = () => {
                 <div className="lineup-axis"><span>0 wins</span><span>41</span><span>82 wins</span></div>
               </div>
             </div>
-            <div className="lineup-projection-note lineup-usage-note">
-              <strong>Shared offense</strong>
-              <span>{result.actionsRequested} requested / {starterActionBudget} shot and turnover chances</span>
-              <p>{result.excessActions
-                ? `${result.excessActions} over budget trims ${result.overlapAdjustment.toFixed(1)} points from your projected margin.`
-                : "Your five fit within the shared shot and turnover budget."}</p>
-            </div>
             <div className="lineup-matchups"><h3>Toughest opponents</h3>{result.toughest.map((team) =>
               <p key={team.name}><span>{team.name}</span><strong>{Math.round(100 * team.chance)}% win chance</strong></p>
             )}</div>
@@ -262,7 +255,7 @@ const CourtsideLineup = () => {
               </div>
               <div>
                 <dt>Shared offense</dt>
-                <dd>The projection accounts for how your five share the offensive workload.</dd>
+                <dd>Extra scoring helps, but adds less when your five already have plenty of it.</dd>
               </div>
             </dl>
             <p>ESPN data through {snapshotDate} · {defenseGames} of {totalGames} games usable for defense</p>
