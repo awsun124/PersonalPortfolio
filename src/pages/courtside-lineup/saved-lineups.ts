@@ -38,7 +38,7 @@ function isSavedPlayer(value: unknown): value is SavedPlayer {
 
 export function readSavedLineups(): SavedLineup[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+    const value: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
     if (!Array.isArray(value)) return [];
     return value.slice(0, 3).filter((lineup): lineup is SavedLineup =>
       Array.isArray(lineup) && lineup.length === lineupSize && lineup.every(isSavedPlayer)
@@ -50,7 +50,7 @@ export function readSavedLineups(): SavedLineup[] {
 
 export function writeSavedLineups(lineups: SavedLineup[]) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(lineups));
+    sessionStorage.setItem(storageKey, JSON.stringify(lineups));
   } catch {
     // Keep the current tab usable if browser storage is unavailable.
   }
