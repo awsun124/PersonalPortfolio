@@ -96,12 +96,13 @@ const basketballStars = [
   [407, 126], [432, 126],
 ];
 
-function SceneLabel({ x, y, width, children }: { x: number; y: number; width: number; children: string }) {
+function SceneLabel({ x, y, width, height = 26, children }: { x: number; y: number; width: number; height?: number; children: string }) {
+  const middle = height / 2;
   return (
     <g transform={`translate(${x} ${y})`} className="scene-label" aria-hidden="true">
-      <rect width={width} height="26" rx="3" className="scene-label-plate" />
-      <text x="9" y="13" dominantBaseline="central">{children}</text>
-      <path d={`M${width - 16} 16l6-6m-5 0h5v5`} className="scene-label-arrow"
+      <rect width={width} height={height} rx="3" className="scene-label-plate" />
+      <text x="10" y={middle} dominantBaseline="central">{children}</text>
+      <path d={`M${width - 17} ${middle + 3}l6-6m-5 0h5v5`} className="scene-label-arrow"
         fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
@@ -119,7 +120,7 @@ const ComputerConstellation = () => {
 
   return (
     <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
-      <svg viewBox="40 52 560 513" fill="none" className="w-full h-auto">
+      <svg viewBox="40 12 560 553" fill="none" className="w-full h-auto">
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
@@ -198,7 +199,7 @@ const ComputerConstellation = () => {
           <SceneLabel x={257} y={303} width={98}>About me</SceneLabel>
         </a>
         <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
-          <rect className="basketball-hit" x="380" y="53" width="219" height="85" rx="4" />
+          <rect className="basketball-hit" x="325" y="13" width="190" height="125" rx="4" />
           <g className="basketball-art" transform="translate(420 87) scale(1.25) translate(-420 -87)" aria-hidden="true">
             {basketballLines.map((path, index) => (
               <path key={path} d={path} pathLength="1" stroke="currentColor"
@@ -214,12 +215,12 @@ const ComputerConstellation = () => {
               </g>
             ))}
           </g>
-          <path d="M420 52v7m-3.5-3.5h7" stroke="rgb(var(--accent))" strokeWidth="1.1"
-            className="constellation-glimmer" data-bright="true" style={{ "--delay": "2s" } as CSSProperties} aria-hidden="true" />
+          <path d="M441 60v9m-4.5-4.5h9" stroke="rgb(var(--accent))" strokeWidth="1.1"
+            className="constellation-glimmer" data-bright="true" style={{ "--delay": "1.8s" } as CSSProperties} aria-hidden="true" />
           <g className="basketball-label constellation-star" aria-hidden="true"
             style={{ "--delay": "1.15s" } as CSSProperties}>
-            <path d="M453 87h8" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
-            <SceneLabel x={461} y={74} width={137}>Play lineup game</SceneLabel>
+            <path d="M420 48v6" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.5 2.5" />
+            <SceneLabel x={329} y={14} width={182} height={34}>Play lineup game</SceneLabel>
           </g>
         </Link>
         <g fill="rgb(var(--accent))" pointerEvents="none" aria-hidden="true">
@@ -238,10 +239,11 @@ const ComputerConstellation = () => {
         </g>
         <g stroke="currentColor" strokeWidth="0.8" aria-hidden="true">
           {[
-            { path: "M104 271v10m-5-5h10", delay: "6s" },
-            { path: "M104 78v12m-6-6h12", delay: "8s" },
-            { path: "M549 133v12m-6-6h12", delay: "10s" },
-            { path: "M308 548v10m-5-5h10", delay: "12s" },
+            { path: "M104 271v10m-5-5h10", delay: "3.9s" },
+            { path: "M104 78v12m-6-6h12", delay: "4.95s" },
+            { path: "M549 133v12m-6-6h12", delay: "6s" },
+            { path: "M308 548v10m-5-5h10", delay: "7.05s" },
+            { path: "M126 329v10m-5-5h10", delay: "8.1s" },
           ].map(({ path, delay }) => (
             <path key={path} d={path} className="constellation-glimmer" style={{ "--delay": delay } as CSSProperties} />
           ))}
