@@ -811,6 +811,13 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 @media (prefers-reduced-motion: no-preference) {
   .desk-window { animation: fadeIn 1s ease-out 380ms both; }
 
+  .desk-window-scene { animation: fadeIn 1s ease-out 650ms both; }
+
+  .desk-window-outline {
+    stroke-dasharray: 1;
+    animation: connectStars 1.333333s ease-in-out 420ms both;
+  }
+
   .desk-window-branches {
     transform-origin: 44px 58px;
     animation: window-branches 6.5s ease-in-out infinite alternate;

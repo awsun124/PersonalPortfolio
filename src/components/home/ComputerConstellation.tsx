@@ -126,7 +126,7 @@ function RainyWindow() {
             <stop offset="1" stopColor="var(--window-horizon, #efbd80)" stopOpacity=".58" />
           </linearGradient>
         </defs>
-        <g clipPath={`url(#${glass})`}>
+        <g clipPath={`url(#${glass})`} className="desk-window-scene">
           <rect width="88" height="112" fill={`url(#${sky})`} stroke="none" pointerEvents="all" />
           <g className="desk-window-sun" pointerEvents="none" stroke="none">
             <rect width="88" height="112" fill="#ffd49a" opacity=".25" />
@@ -173,9 +173,9 @@ function RainyWindow() {
             ))}
           </g>
         </g>
-        <path d="M0 0H88V112H0Z M5 5H83V107H5Z" strokeWidth="1.1" opacity=".65" />
+        <path d="M0 0H88V112H0Z M5 5H83V107H5Z" strokeWidth="1.1" pathLength="1" className="desk-window-outline" />
         <path d="M0 0 5 5 M88 0 83 5 M0 112 5 107 M88 112 83 107 M-5 113H93 M-3 116H91"
-          strokeWidth=".75" opacity=".65" />
+          strokeWidth=".75" pathLength="1" className="desk-window-outline" />
         <g className="desk-window-sash" pointerEvents="none">
           <rect x="5" y="5" width="78" height="102" fill="#b3c7cf" fillOpacity=".25" stroke="none" />
           <path d="M5 5H83V107H5Z M5 29H83 M5 31H83 M44 5V29" strokeWidth=".8" opacity=".78" />
@@ -184,6 +184,16 @@ function RainyWindow() {
         {[[0, 0], [88, 0], [88, 112], [0, 112], [44, 30]].map(([x, y]) => (
           <circle key={`${x},${y}`} cx={x} cy={y} r="1.45" fill="currentColor" stroke="none" opacity=".78" />
         ))}
+        <g fill="rgb(var(--accent))" stroke="none" pointerEvents="none" style={{ "--delay": "1.45s" } as CSSProperties}>
+          <g className="constellation-idle-cue">
+            <circle cx="88" cy="0" r="4" opacity=".17" />
+            <circle cx="88" cy="0" r="1.65" />
+            <circle cx="88" cy="0" r="2.8" fill="none" stroke="rgb(var(--accent))" strokeWidth=".6" className="constellation-node-ripple" />
+          </g>
+          <circle cx="44" cy="30" r="1.45" className="constellation-idle-cue constellation-follow-up" />
+          <circle cx="88" cy="112" r="1.45" className="constellation-idle-cue constellation-follow-up"
+            style={{ "--cue-offset": "1.1s" } as CSSProperties} />
+        </g>
       </g>
     </g>
   );
