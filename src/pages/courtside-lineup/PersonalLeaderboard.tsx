@@ -9,10 +9,7 @@ export default function PersonalLeaderboard({ saved, onLoad }: Props) {
 
   return (
     <section className="lineup-personal" aria-labelledby="lineup-personal-title">
-      <div className="lineup-personal-heading">
-        <h2 id="lineup-personal-title">Your top 3</h2>
-        <span>This tab only</span>
-      </div>
+      <h2 id="lineup-personal-title">Your top 3</h2>
       {entries.length === 0 ? (
         <p className="lineup-personal-empty">Simulate a season to save your first lineup.</p>
       ) : (
