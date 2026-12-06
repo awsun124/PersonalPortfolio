@@ -535,3 +535,80 @@ html:active-view-transition {
 .headphones-panel a:hover, .headphones-panel header button:hover { background: rgb(var(--accent) / .07); }
 .headphones-panel a svg { flex: none; color: rgb(var(--accent)); }
 .headphones-panel small { display: block; color: hsl(var(--muted-foreground)); }
+
+.hero-room {
+  isolation: isolate;
+  transition: color 300ms ease;
+}
+
+.hero-room::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, #2c2624, #211e21 68%, #292426);
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+
+.hero-room[data-lights-dimmed="true"] {
+  --foreground: 32 34% 93%;
+  --muted-foreground: 29 18% 76%;
+  --accent: 244 184 149;
+  --primary: 25 67% 77%;
+  --primary-foreground: 20 22% 15%;
+  --secondary: 24 12% 26%;
+  --secondary-foreground: 32 34% 93%;
+  --border: 24 13% 37%;
+  --card: 24 14% 16%;
+  --card-foreground: 32 34% 93%;
+  color: hsl(var(--foreground));
+}
+
+.hero-room[data-lights-dimmed="true"]::before { opacity: 1; }
+
+.hero-room .computer-constellation { transition: color 300ms ease; }
+.hero-room[data-lights-dimmed="true"] .computer-constellation { color: #e1bca7; }
+.hero-room[data-lights-dimmed="true"] [data-monitor] {
+  filter: drop-shadow(0 0 3px rgb(var(--accent) / 0.42));
+}
+
+.tower-switch {
+  position: absolute;
+  left: 48%;
+  top: 14%;
+  width: 15.5%;
+  height: 74%;
+  border-radius: 5px;
+}
+
+.tower-switch span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid rgb(var(--accent) / 0.3);
+  border-radius: 3px;
+  background: hsl(var(--card));
+  color: rgb(var(--accent));
+  font-family: Lato, system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.tower-switch:is(:hover, :focus-visible) span { opacity: 1; }
+.headphones-scene:has(.tower-switch:is(:hover, :focus-visible)) .tower-art {
+  color: rgb(var(--accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-room, .hero-room::before, .hero-room .computer-constellation,
+  .tower-switch span { transition: none; }
+}

@@ -65,7 +65,12 @@ const groups = [
   { lines: ["93,48 85,55 95,61", "111,46 119,52 112,60", "106,44 102,64"], detail: true, accent: true },
 ];
 
-const BackpackSketch = () => (
+type BackpackSketchProps = {
+  lightsDimmed: boolean;
+  onToggleLights: () => void;
+};
+
+const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => (
   <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0">
     <svg
       viewBox="10 0 640 185"
@@ -78,7 +83,7 @@ const BackpackSketch = () => (
         const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
 
         return (
-          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : undefined}>
+          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : transform ? "tower-art" : undefined}>
             {lines.map((points, index) => (
               <polyline
                 key={points}
@@ -114,6 +119,9 @@ const BackpackSketch = () => (
         className="constellation-glimmer" style={{ "--delay": "9.15s" } as CSSProperties} />
       <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
     </svg>
+    <button type="button" className="tower-switch" onClick={onToggleLights}>
+      <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
+    </button>
     <OnRepeat />
   </div>
 );
