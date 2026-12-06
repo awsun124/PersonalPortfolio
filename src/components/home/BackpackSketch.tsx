@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import OnRepeat from "./OnRepeat";
 
 const outlines = [
   // Backpack and shoulder strap, leaning against the books.
@@ -56,7 +57,7 @@ const cable = "415.88,139.92 436,143 450,154 473,161 502,162 531,156 551,144 573
 const groups = [
   { lines: outlines.slice(0, 9), detail: false },
   { lines: stand, detail: false },
-  { lines: outlines.slice(9, 15), detail: false },
+  { lines: outlines.slice(9, 15), detail: false, headphones: true },
   { lines: outlines.slice(15), detail: false, transform: towerTransform },
   { lines: details.slice(0, 3), detail: true },
   { lines: details.slice(3), detail: true, transform: towerTransform },
@@ -65,53 +66,56 @@ const groups = [
 ];
 
 const BackpackSketch = () => (
-  <svg
-    viewBox="10 0 640 185"
-    fill="none"
-    aria-hidden="true"
-    focusable="false"
-    className="computer-constellation block w-full h-auto max-w-xl my-3 shrink-0"
-  >
-    {groups.map(({ lines, detail, transform, accent }, groupIndex) => {
-      const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
+  <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0">
+    <svg
+      viewBox="10 0 640 185"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className="computer-constellation block w-full h-auto"
+    >
+      {groups.map(({ lines, detail, transform, accent, headphones }, groupIndex) => {
+        const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
 
-      return (
-        <g key={groupIndex} transform={transform}>
-          {lines.map((points, index) => (
-            <polyline
-              key={points}
-              points={points}
-              stroke={accent ? "rgb(var(--accent))" : "currentColor"}
-              strokeWidth={detail ? 0.7 : 1.15}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pathLength="1"
-              className="constellation-line"
-              style={{ "--delay": `${0.35 + (index % 11) * 0.1}s` } as CSSProperties}
-            />
-          ))}
-          {nodes.map((point, index) => {
-            const [cx, cy] = point.split(",").map(Number);
-            return (
-              <g key={point} className="constellation-star" style={{ "--delay": `${(index % 13) * 0.06}s` } as CSSProperties}>
-                {!detail && <circle cx={cx} cy={cy} r="4.5" fill="currentColor" opacity="0.06" />}
-                <circle cx={cx} cy={cy} r={detail ? 1 : 1.35} fill="currentColor" opacity={detail ? 0.55 : 0.9} />
-              </g>
-            );
-          })}
-        </g>
-      );
-    })}
-    <g transform={towerTransform} className="constellation-star" style={{ "--delay": "0.6s" } as CSSProperties} stroke="currentColor" strokeWidth="0.7">
-      <circle cx="392" cy="69" r="3" />
-      <circle cx="392" cy="118" r="3" />
-    </g>
-    <path d="M60 25v10m-5-5h10" stroke="currentColor" strokeWidth="0.8"
-      className="constellation-glimmer" style={{ "--delay": "2.85s" } as CSSProperties} />
-    <path d="M392 64v10m-5-5h10" transform={towerTransform} stroke="currentColor" strokeWidth="0.8"
-      className="constellation-glimmer" style={{ "--delay": "9.15s" } as CSSProperties} />
-    <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
-  </svg>
+        return (
+          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : undefined}>
+            {lines.map((points, index) => (
+              <polyline
+                key={points}
+                points={points}
+                stroke={accent ? "rgb(var(--accent))" : "currentColor"}
+                strokeWidth={detail ? 0.7 : 1.15}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="1"
+                className="constellation-line"
+                style={{ "--delay": `${0.35 + (index % 11) * 0.1}s` } as CSSProperties}
+              />
+            ))}
+            {nodes.map((point, index) => {
+              const [cx, cy] = point.split(",").map(Number);
+              return (
+                <g key={point} className="constellation-star" style={{ "--delay": `${(index % 13) * 0.06}s` } as CSSProperties}>
+                  {!detail && <circle cx={cx} cy={cy} r="4.5" fill="currentColor" opacity="0.06" />}
+                  <circle cx={cx} cy={cy} r={detail ? 1 : 1.35} fill="currentColor" opacity={detail ? 0.55 : 0.9} />
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      <g transform={towerTransform} className="constellation-star" style={{ "--delay": "0.6s" } as CSSProperties} stroke="currentColor" strokeWidth="0.7">
+        <circle cx="392" cy="69" r="3" />
+        <circle cx="392" cy="118" r="3" />
+      </g>
+      <path d="M60 25v10m-5-5h10" stroke="currentColor" strokeWidth="0.8"
+        className="constellation-glimmer" style={{ "--delay": "2.85s" } as CSSProperties} />
+      <path d="M392 64v10m-5-5h10" transform={towerTransform} stroke="currentColor" strokeWidth="0.8"
+        className="constellation-glimmer" style={{ "--delay": "9.15s" } as CSSProperties} />
+      <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
+    </svg>
+    <OnRepeat />
+  </div>
 );
 
 export default BackpackSketch;
