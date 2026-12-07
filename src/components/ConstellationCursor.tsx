@@ -21,11 +21,13 @@ export default function ConstellationCursor() {
     const stars = [...trail.querySelectorAll("circle")];
     let position: Point | undefined;
     let samples: Sample[] = [];
-    let cursorDirty = false;
+    let trailDirty = false;
+    let hitTestOnScroll = false;
     let frame = 0;
 
     const clearTrail = () => {
       samples = [];
+      trailDirty = true;
       trail.style.visibility = "hidden";
     };
 
@@ -33,23 +35,27 @@ export default function ConstellationCursor() {
       frame = 0;
       if (!position) return;
 
-      if (cursorDirty) {
-        const { x, y } = position;
-        const target = document.elementFromPoint(x, y);
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        cursor.toggleAttribute("data-visible", true);
+      if (hitTestOnScroll) {
+        const target = document.elementFromPoint(position.x, position.y);
         cursor.toggleAttribute("data-interactive", Boolean(target?.closest(targetSelector)));
-        cursorDirty = false;
+        hitTestOnScroll = false;
       }
 
-      samples = samples.filter(({ time }) => now - time < fadeDuration);
-      trail.style.visibility = samples.length > 1 ? "visible" : "hidden";
+      const activeSamples = samples.filter(({ time }) => now - time < fadeDuration);
+      if (activeSamples.length !== samples.length) trailDirty = true;
+      samples = activeSamples;
+      if (samples.length < 2) {
+        trail.style.visibility = "hidden";
+        return;
+      }
+
+      trail.style.visibility = "visible";
       for (let index = 0; index < trailSize; index++) {
         const sample = samples[index];
         const opacity = sample ? Math.max(0, 1 - (now - sample.time) / fadeDuration) ** 2 : 0;
         const star = stars[index];
         const segment = segments[index];
-        if (sample) {
+        if (sample && trailDirty) {
           const next = samples[index + 1] ?? position;
           star.setAttribute("cx", String(sample.x));
           star.setAttribute("cy", String(sample.y));
@@ -62,7 +68,8 @@ export default function ConstellationCursor() {
         segment.setAttribute("opacity", String(.65 * opacity));
       }
 
-      if (samples.length > 0) queueDraw();
+      trailDirty = false;
+      queueDraw();
     };
 
     const queueDraw = () => {
@@ -71,6 +78,7 @@ export default function ConstellationCursor() {
 
     const hide = () => {
       position = undefined;
+      hitTestOnScroll = false;
       cursor.removeAttribute("data-visible");
       cursor.removeAttribute("data-interactive");
       clearTrail();
@@ -90,13 +98,18 @@ export default function ConstellationCursor() {
         if (samples.length > trailSize) samples.shift();
       }
       position = next;
-      cursorDirty = true;
-      queueDraw();
+      cursor.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+      cursor.toggleAttribute("data-visible", true);
+      const target = event.target;
+      cursor.toggleAttribute("data-interactive", target instanceof Element && Boolean(target.closest(targetSelector)));
+      hitTestOnScroll = false;
+      trailDirty = true;
+      if (samples.length > 1) queueDraw();
     };
 
     const scroll = () => {
       if (!position) return;
-      cursorDirty = true;
+      hitTestOnScroll = true;
       queueDraw();
     };
 

@@ -166,9 +166,9 @@ function RainyWindow() {
             <path d="M-12 39 Q-9 36 -6 39 Q-3 36 0 38" />
             <path d="M-10 48 Q-8 45 -5 48 Q-3 45 0 47" />
           </g>
-          <g className="desk-window-rain" pointerEvents="none" stroke="var(--window-rain, #526f81)" strokeWidth="1" opacity=".74">
+          <g className="desk-window-rain" pointerEvents="none" fill="var(--window-rain, #526f81)" stroke="#d8eaf1" strokeWidth=".35" opacity=".74">
             {windowRain.map(([x, y, duration, delay]) => (
-              <path key={x} d={`M ${x} ${y} v 6`} className="desk-window-drop"
+              <path key={x} d={`M ${x} ${y} c .5 1.7 1.65 2.8 1.65 4.15 a 1.65 1.65 0 0 1 -3.3 0 c 0 -1.35 1.15 -2.45 1.65 -4.15 Z`} className="desk-window-drop"
                 style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }} />
             ))}
           </g>

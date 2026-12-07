@@ -423,6 +423,7 @@ html:active-view-transition {
     top: 0;
     left: 0;
     z-index: 60;
+    will-change: transform;
     pointer-events: none;
     color: rgb(var(--accent));
   }
@@ -825,17 +826,6 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 
   .desk-window-drop {
     animation: window-rain linear infinite;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .desk-window-rain path:nth-child(odd) {
-    transition: stroke 260ms ease-out, stroke-width 260ms ease-out;
-  }
-
-  .desk-window:hover .desk-window-rain path:nth-child(odd) {
-    stroke: #fff1dc;
-    stroke-width: 1.35;
   }
 }
 
