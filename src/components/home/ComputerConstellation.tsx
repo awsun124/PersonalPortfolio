@@ -6,6 +6,7 @@ type Constellation = {
   points: string;
   detail?: boolean;
   accent?: boolean;
+  screenContent?: boolean;
   monitor?: "projects" | "journey";
 };
 
@@ -19,13 +20,13 @@ const workspace: Constellation[] = [
   { points: "167,276 165,311 141,321 216,321 195,311 195,276" },
   { points: "464,280 464,311 442,322 503,322 484,311 484,280" },
   // A few code strokes and a data chart, rather than tiny UI details.
-  { points: "130,117 237,117", detail: true, monitor: "projects" },
-  { points: "134,140 163,140 174,149 223,149", detail: true, monitor: "projects" },
-  { points: "149,169 205,169", detail: true, monitor: "projects" },
-  { points: "149,188 230,188", detail: true, monitor: "projects" },
-  { points: "134,207 181,207 193,219 222,219", detail: true, monitor: "projects" },
-  { points: "395,226 421,203 447,211 477,181 513,169", accent: true, monitor: "journey" },
-  { points: "395,172 395,245 516,245", detail: true, monitor: "journey" },
+  { points: "130,117 237,117", screenContent: true, detail: true, monitor: "projects" },
+  { points: "134,140 163,140 174,149 223,149", screenContent: true, detail: true, monitor: "projects" },
+  { points: "149,169 205,169", screenContent: true, detail: true, monitor: "projects" },
+  { points: "149,188 230,188", screenContent: true, detail: true, monitor: "projects" },
+  { points: "134,207 181,207 193,219 222,219", screenContent: true, detail: true, monitor: "projects" },
+  { points: "395,226 421,203 447,211 477,181 513,169", screenContent: true, accent: true, monitor: "journey" },
+  { points: "395,172 395,245 516,245", screenContent: true, detail: true, monitor: "journey" },
   // Desk edges stay behind the arms and chair.
   { points: "540,315 109,315 60,367 320,390 585,367 540,315" },
   { points: "60,367 60,382 320,405 585,382 585,367" },
@@ -314,6 +315,44 @@ function RainyWindow() {
   );
 }
 
+function ProjectsPreview() {
+  return (
+    <g className="monitor-preview projects-monitor-preview" aria-hidden="true" pointerEvents="none">
+      {[
+        { title: "Courtside", icon: "M6 18l5-5 4 3 6-8" },
+        { title: "Digital Twin", icon: "M6 11l7-4 7 4-7 4z M6 15l7 4 7-4" },
+        { title: "BinBot", icon: "M7 10h13 M9 10l1 9h7l1-9 M11 7h5" },
+      ].map(({ title, icon }, index) => (
+        <g key={title} transform={`translate(126 ${108 + index * 39})`}>
+          <rect width="115" height="31" rx="3" />
+          <path d={icon} fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="27" y="16" dominantBaseline="central">{title}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function JourneyPreview() {
+  return (
+    <g className="monitor-preview journey-monitor-preview" aria-hidden="true" pointerEvents="none">
+      <path d="M382 184H512" fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity=".48" />
+      {[
+        { x: 382, title: "NCSSM", date: "2023–25" },
+        { x: 447, title: "Duke", date: "2025" },
+        { x: 512, title: "Industry", date: "2026" },
+      ].map(({ x, title, date }) => (
+        <g key={title} textAnchor="middle">
+          <circle cx={x} cy="184" r="6.5" fill="currentColor" opacity=".15" />
+          <circle cx={x} cy="184" r="2.6" fill="currentColor" />
+          <text x={x} y="203">{title}</text>
+          <text x={x} y="217" className="journey-preview-date">{date}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function DeskLamp() {
   const glow = useId();
   const beam = useId();
@@ -387,13 +426,13 @@ const ComputerConstellation = () => {
           </mask>
         </defs>
         {layers.map(({ shapes, mask }, layerIndex) => {
-          const stars = Array.from(new Map(shapes.flatMap(({ points, detail, monitor, accent }) =>
-            points.split(" ").map((point) => [point, { point, detail, monitor, accent }] as const),
+          const stars = Array.from(new Map(shapes.flatMap(({ points, detail, monitor, accent, screenContent }) =>
+            points.split(" ").map((point) => [point, { point, detail, monitor, accent, screenContent }] as const),
           )).values());
 
           return (
             <g key={layerIndex} mask={mask ? `url(#${mask})` : undefined}>
-              {shapes.map(({ points, detail, accent, monitor }, index) => (
+              {shapes.map(({ points, detail, accent, monitor, screenContent }, index) => (
                 <polyline
                   key={points}
                   points={points}
@@ -403,15 +442,15 @@ const ComputerConstellation = () => {
                   strokeLinejoin="round"
                   pathLength="1"
                   data-monitor={monitor ?? (layerIndex === 1 ? "about" : undefined)}
-                  data-graph={accent || undefined}
+                  data-screen-content={screenContent ? monitor : undefined} data-graph={accent || undefined}
                   className="constellation-line monitor-line"
                   style={{ "--delay": `${0.35 + (index % 11) * 0.1}s` } as CSSProperties}
                 />
               ))}
-              {stars.map(({ point, detail, monitor, accent }, index) => {
+              {stars.map(({ point, detail, monitor, accent, screenContent }, index) => {
                 const [x, y] = point.split(",").map(Number);
                 return (
-                  <g key={point} data-monitor={monitor ?? (layerIndex === 1 ? "about" : undefined)} data-graph={accent || undefined} className="constellation-star monitor-node" style={{ "--delay": `${(index % 13) * 0.06}s` } as CSSProperties}>
+                  <g key={point} data-monitor={monitor ?? (layerIndex === 1 ? "about" : undefined)} data-screen-content={screenContent ? monitor : undefined} data-graph={accent || undefined} className="constellation-star monitor-node" style={{ "--delay": `${(index % 13) * 0.06}s` } as CSSProperties}>
                     {!detail && <circle cx={x} cy={y} r="4.5" fill="currentColor" opacity="0.06" />}
                     <circle cx={x} cy={y} r={detail ? 1 : 1.8} fill="currentColor" opacity={detail ? 0.55 : 0.9} />
                   </g>
@@ -435,6 +474,7 @@ const ComputerConstellation = () => {
             onBlur={() => setActiveTarget(null)}
           >
             <rect x={monitor.x} y={monitor.y} width={monitor.width} height={monitor.height} fill="transparent" className="monitor-hit" />
+            {monitor.id === "projects" ? <ProjectsPreview /> : <JourneyPreview />}
             <SceneLabel x={monitor.x + (monitor.width - monitor.labelWidth) / 2} y={monitor.labelY} width={monitor.labelWidth}>{monitor.label}</SceneLabel>
           </a>
         ))}

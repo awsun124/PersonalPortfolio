@@ -944,3 +944,40 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 @media (prefers-reduced-motion: no-preference) {
   .desk-lamp-glow, .desk-daylight { transition: opacity 500ms ease; }
 }
+
+.monitor-preview {
+  opacity: 0;
+  color: rgb(var(--accent));
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.projects-monitor-preview rect {
+  fill: hsl(var(--card));
+  stroke: currentColor;
+  stroke-opacity: .42;
+  stroke-width: .75;
+}
+
+.monitor-preview text { fill: currentColor; }
+
+.monitor-link:is(:hover, :focus-visible) .monitor-preview { opacity: 1; }
+
+.journey-preview-date {
+  font-size: 9px;
+  font-weight: 400;
+  opacity: .8;
+}
+
+.computer-constellation:has(.monitor-link:is(:hover, :focus-visible) .projects-monitor-preview) [data-screen-content="projects"],
+.computer-constellation:has(.monitor-link:is(:hover, :focus-visible) .journey-monitor-preview) [data-screen-content="journey"] {
+  stroke-opacity: 0;
+  fill-opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .monitor-preview { transition: opacity 240ms ease; }
+  .computer-constellation [data-screen-content] {
+    transition: stroke-opacity 180ms ease, fill-opacity 180ms ease;
+  }
+}
