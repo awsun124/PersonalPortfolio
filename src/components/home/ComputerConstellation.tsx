@@ -432,6 +432,10 @@ const ComputerConstellation = () => {
 
           return (
             <g key={layerIndex} mask={mask ? `url(#${mask})` : undefined}>
+              {layerIndex === 0 && (
+                <path d="M60 367 320 390 585 367V382L320 405 60 382Z" fill="var(--room-walnut)"
+                  fillOpacity=".16" className="constellation-star" style={{ "--delay": "0.75s" } as CSSProperties} />
+              )}
               {shapes.map(({ points, detail, accent, monitor, screenContent }, index) => (
                 <polyline
                   key={points}
@@ -496,6 +500,8 @@ const ComputerConstellation = () => {
               <rect className="basketball-hit basketball-caption-hit" x="351.5" y="137" width="137" height="39" rx="3" />
               <rect className="basketball-hit" x="380" y="51" width="80" height="87" rx="4" />
               <g className="basketball-art" transform="translate(420 87) scale(1.2) translate(-420 -87)" aria-hidden="true">
+                <path d="M395 110q25 8 50 0v5q-25 10-50 0z" fill="var(--room-walnut)" fillOpacity=".16"
+                  className="constellation-star" style={{ "--delay": "0.73s" } as CSSProperties} />
                 {basketballLines.map((path, index) => (
                   <path key={path} d={path} pathLength="1" stroke="currentColor"
                     strokeWidth={index === 0 || index === 5 ? 1.15 : .8}

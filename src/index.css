@@ -981,3 +981,22 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
     transition: stroke-opacity 180ms ease, fill-opacity 180ms ease;
   }
 }
+
+.hero-room {
+  --room-walnut: #714c38;
+}
+
+.hero-room[data-lights-dimmed="true"] {
+  --room-walnut: #b38972;
+}
+
+.hero-room :is(.monitor-line, .monitor-node):is([data-monitor="projects"], [data-monitor="journey"]):not([data-screen-content]),
+.hero-room .tower-art {
+  color: var(--room-walnut);
+}
+
+.hero-room .computer-constellation[data-active-target="projects"] [data-monitor="projects"],
+.hero-room .computer-constellation[data-active-target="journey"] [data-monitor="journey"],
+.hero-room .headphones-scene:has(.tower-switch:is(:hover, :focus-visible)) .tower-art {
+  color: rgb(var(--accent));
+}

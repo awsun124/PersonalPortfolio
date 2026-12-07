@@ -83,6 +83,14 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
       focusable="false"
       className="computer-constellation block w-full h-auto"
     >
+      <g className="constellation-star" style={{ "--delay": "0.55s" } as CSSProperties}>
+        <path d="M69 137 99 154 190 143V164L92 176 64 159Z" fill="var(--room-walnut)" fillOpacity=".16" />
+        <path d="M198.5 92 206.8 92.3 221 112.8 222.8 129.8 215.1 139.2 203.7 129.1 195 111.4Z
+          M273.1 85.4 280.4 76.7 290.8 76.7 294.6 88.5 295.6 102.7 289.7 117.6 281.1 126.7 274.1 125.3 268.6 122.9 267.5 101.7Z"
+          fill="var(--room-walnut)" fillOpacity=".16" />
+        <path d="M365 36 418 30V154L363 162Z" transform={towerTransform}
+          fill="var(--room-walnut)" fillOpacity=".16" />
+      </g>
       {groups.map(({ lines, detail, transform, accent, headphones }, groupIndex) => {
         const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
 
