@@ -885,3 +885,17 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
   30% { transform: translate(54px, -7px); }
   58%, 100% { transform: translate(100px, -16px); opacity: 0; }
 }
+
+.desk-lamp-glow, .desk-daylight { opacity: 0; }
+
+.hero-room[data-lights-dimmed="true"] .desk-lamp-glow { opacity: 1; }
+
+.hero-room:has(.desk-window-hit:hover, [data-hero-portrait]:hover) .desk-daylight { opacity: .75; }
+
+.hero-room[data-lights-dimmed="true"]:has(.desk-window-hit:hover, [data-hero-portrait]:hover) .desk-lamp-glow {
+  opacity: .35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-lamp-glow, .desk-daylight { transition: opacity 500ms ease; }
+}

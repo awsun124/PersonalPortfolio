@@ -112,6 +112,8 @@ const windowRain = [
   [50, 38, 5.5, -1.5], [62, 18, 4.4, -2.5], [74, 53, 5, -4.3],
 ];
 
+const lampShade = "M105 263H119L126 277H99Z";
+
 function RainyWindow() {
   const glass = useId();
   const sky = useId();
@@ -199,6 +201,49 @@ function RainyWindow() {
   );
 }
 
+function DeskLamp() {
+  const glow = useId();
+  const beam = useId();
+  const daylight = useId();
+
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <defs>
+        <radialGradient id={glow}>
+          <stop stopColor="#ffc785" stopOpacity=".82" />
+          <stop offset=".52" stopColor="#ffae60" stopOpacity=".42" />
+          <stop offset="1" stopColor="#ffc782" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={beam} x2="0" y2="1">
+          <stop stopColor="#ffca82" stopOpacity=".62" />
+          <stop offset="1" stopColor="#ffae60" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={daylight} x1="1" y1="0" x2=".2" y2="1">
+          <stop stopColor="#ffe3a9" stopOpacity=".24" />
+          <stop offset="1" stopColor="#ffe3a9" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path className="desk-daylight" d="M453 97H575L532 361 340 390Z" fill={`url(#${daylight})`} />
+      <g className="desk-lamp-glow">
+        <path d="M100 277H126L254 352Q176 376 76 346Z" fill={`url(#${beam})`} />
+        <ellipse cx="164" cy="347" rx="94" ry="22" fill={`url(#${glow})`} />
+        <path d="M108 277Q112 283 117 277" stroke="#ffe1aa" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M81 346 88 340H104L111 346Z M94 340 77 300 88 256 108 263"
+          pathLength="1" className="constellation-line" style={{ "--delay": "0.5s" } as CSSProperties} />
+        <path d={lampShade}
+          pathLength="1" className="constellation-line" style={{ "--delay": "0.63s" } as CSSProperties} />
+      </g>
+      <g className="constellation-star" fill="currentColor" style={{ "--delay": "0.5s" } as CSSProperties}>
+        <circle cx="94" cy="340" r="1.45" />
+        <circle cx="77" cy="300" r="1.45" />
+        <circle cx="88" cy="256" r="1.45" />
+      </g>
+    </g>
+  );
+}
+
 const ComputerConstellation = () => {
   const maskId = useId();
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
@@ -213,12 +258,14 @@ const ComputerConstellation = () => {
     <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
       <svg viewBox="40 -127 582 692" fill="none" className="w-full h-auto overflow-visible">
         <RainyWindow />
+        <DeskLamp />
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
           <mask id={`${maskId}-workspace`} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="600">
             <rect width="640" height="600" fill="white" />
             <polygon points={figureOutline} fill="black" />
+            <path d={lampShade} fill="black" stroke="black" strokeWidth="1" />
             <polygon points={chairOutline} fill="black" />
           </mask>
           <mask id={`${maskId}-chair`} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="600">
