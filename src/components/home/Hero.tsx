@@ -74,7 +74,6 @@ const Hero = () => {
         </div>
         <img
           src={profileImg}
-          data-hero-portrait
           alt="Andy Sun"
           width={612}
           height={408}

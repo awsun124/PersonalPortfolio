@@ -117,10 +117,17 @@ const lampShade = "M105 263H119L126 277H99Z";
 function RainyWindow() {
   const glass = useId();
   const sky = useId();
+  const [pinned, setPinned] = useState(false);
+  const [preview, setPreview] = useState(false);
+
+  const toggleWindow = () => {
+    setPinned(!pinned);
+    setPreview(false);
+  };
 
   return (
-    <g transform="translate(419 -119) scale(1.905) translate(44 56) scale(1.07) translate(-44 -56)" aria-hidden="true">
-      <g className="desk-window" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    <g transform="translate(419 -119) scale(1.905) translate(44 56) scale(1.07) translate(-44 -56)">
+      <g className="desk-window" data-open={pinned || preview} pointerEvents="none" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         <defs>
           <clipPath id={glass}><rect x="5" y="5" width="78" height="102" rx="1" /></clipPath>
           <linearGradient id={sky} x2="0" y2="1">
@@ -129,7 +136,7 @@ function RainyWindow() {
           </linearGradient>
         </defs>
         <g clipPath={`url(#${glass})`} className="desk-window-scene">
-          <rect width="88" height="112" fill={`url(#${sky})`} stroke="none" pointerEvents="all" />
+          <rect width="88" height="112" fill={`url(#${sky})`} stroke="none" />
           <g className="desk-window-sun" pointerEvents="none" stroke="none">
             <rect width="88" height="112" fill="#ffd49a" opacity=".25" />
             <circle cx="65" cy="26" r="15" fill="#ffde9b" opacity=".27" />
@@ -195,6 +202,26 @@ function RainyWindow() {
           <circle cx="44" cy="30" r="1.45" className="constellation-idle-cue constellation-follow-up" />
           <circle cx="88" cy="112" r="1.45" className="constellation-idle-cue constellation-follow-up"
             style={{ "--cue-offset": "1.1s" } as CSSProperties} />
+        </g>
+        <rect className="desk-window-hit" x="5" y="5" width="78" height="102"
+          fill="transparent" stroke="none" pointerEvents="all" role="button" tabIndex={0}
+          aria-label="Keep window open" aria-pressed={pinned}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(true); }}
+          onPointerLeave={() => setPreview(false)}
+          onClick={toggleWindow}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            if (!event.repeat) toggleWindow();
+          }} />
+        <g className="desk-window-caption" data-pinned={pinned} aria-hidden="true" pointerEvents="none">
+          <rect x="-3" y="118" width="94" height="11" rx="1.5" />
+          <text x="44" y="123.5" textAnchor="middle" dominantBaseline="central" className="desk-window-click-label">
+            {pinned ? "Click window to close" : "Click window to keep open"}
+          </text>
+          <text x="44" y="123.5" textAnchor="middle" dominantBaseline="central" className="desk-window-tap-label">
+            {pinned ? "Tap window to close" : "Tap window to open"}
+          </text>
         </g>
       </g>
     </g>
