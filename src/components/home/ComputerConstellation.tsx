@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
 import { Link } from "react-router-dom";
 
@@ -114,6 +114,94 @@ const windowRain = [
 
 const lampShade = "M105 263H119L126 277H99Z";
 
+type WindowFlyby = { id: number; kind: "bird" | "leaf"; style: CSSProperties };
+
+function WindowFlybys() {
+  const [flybys, setFlybys] = useState<WindowFlyby[]>([]);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let birdTimer: number;
+    let leafTimer: number;
+    let id = 0;
+
+    const launchBird = () => {
+      const reverse = Math.random() < .5;
+      const duration = 2400 + Math.random() * 1300;
+      const height = 23 + Math.random() * 30;
+      const bird: WindowFlyby = {
+        id: id++,
+        kind: "bird",
+        style: {
+          "--flight-start": reverse ? "90px" : "-2px",
+          "--flight-end": reverse ? "-2px" : "90px",
+          "--flight-height": `${height}px`,
+          "--flight-arc": `${Math.random() * 26 - 15}px`,
+          "--flight-rise": `${Math.random() * 20 - 10}px`,
+          animationDuration: `${duration}ms`,
+        } as CSSProperties,
+      };
+      setFlybys((active) => [...active, bird]);
+      birdTimer = window.setTimeout(launchBird, duration * (.72 + Math.random() * .28));
+    };
+
+    const launchLeaf = () => {
+      const fromLeft = Math.random() < .65;
+      const leaf: WindowFlyby = {
+        id: id++,
+        kind: "leaf",
+        style: {
+          "--leaf-start": `${fromLeft ? 12 + Math.random() * 24 : 62 + Math.random() * 20}px`,
+          "--leaf-top": `${10 + Math.random() * 30}px`,
+          "--leaf-drift": `${(fromLeft ? 1 : -1) * (24 + Math.random() * 34)}px`,
+          "--leaf-fall": `${35 + Math.random() * 40}px`,
+          "--leaf-roll": `${(Math.random() < .5 ? -1 : 1) * (125 + Math.random() * 260)}deg`,
+          fill: Math.random() < .5 ? "#e4a044" : "#ac5029",
+          animationDuration: `${3200 + Math.random() * 2400}ms`,
+        } as CSSProperties,
+      };
+      setFlybys((active) => [...active, leaf]);
+      leafTimer = window.setTimeout(launchLeaf, 450 + Math.random() * 1400);
+    };
+
+    const stop = () => {
+      window.clearTimeout(birdTimer);
+      window.clearTimeout(leafTimer);
+    };
+
+    const start = () => {
+      stop();
+      setFlybys([]);
+      if (!motion.matches) {
+        birdTimer = window.setTimeout(launchBird, 120);
+        leafTimer = window.setTimeout(launchLeaf, 260);
+      }
+    };
+
+    start();
+    motion.addEventListener("change", start);
+    return () => {
+      stop();
+      motion.removeEventListener("change", start);
+    };
+  }, []);
+
+  return (
+    <g pointerEvents="none">
+      {flybys.map(({ id, kind, style }) => (
+        <g key={id} className={`desk-window-${kind}`} style={style}
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setFlybys((active) => active.filter((flyby) => flyby.id !== id));
+          }}>
+          {kind === "bird"
+            ? <path className="desk-window-wings" d="M-5 1 Q-3 -2 0 1 Q3 -2 5 1" stroke="#523d36" strokeWidth="1.05" />
+            : <path d="M-4 1Q-3-3 4-3Q4 2-4 1Z M-4 2 2-2" stroke="#753b25" strokeWidth=".45" />}
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function RainyWindow() {
   const glass = useId();
   const sky = useId();
@@ -136,6 +224,7 @@ function RainyWindow() {
           </linearGradient>
         </defs>
         <g clipPath={`url(#${glass})`} className="desk-window-scene">
+          <rect width="88" height="112" fill="var(--window-backing, #e5ded5)" stroke="none" />
           <rect width="88" height="112" fill={`url(#${sky})`} stroke="none" />
           <g className="desk-window-sun" pointerEvents="none" stroke="none">
             <rect width="88" height="112" fill="#ffd49a" opacity=".25" />
@@ -171,10 +260,7 @@ function RainyWindow() {
               M45 65 q4-3 6 1 q-3 3-6-1Z"
               fill="var(--window-leaves-light, #efac42)" stroke="none" opacity=".84" />
           </g>
-          <g className="desk-window-birds" pointerEvents="none" stroke="#523d36" strokeWidth="1.05">
-            <path d="M-12 39 Q-9 36 -6 39 Q-3 36 0 38" />
-            <path d="M-10 48 Q-8 45 -5 48 Q-3 45 0 47" />
-          </g>
+          {(pinned || preview) && <WindowFlybys />}
           <g className="desk-window-rain" pointerEvents="none" fill="var(--window-rain, #526f81)" stroke="#d8eaf1" strokeWidth=".35" opacity=".74">
             {windowRain.map(([x, y, duration, delay]) => (
               <path key={x} d={`M ${x} ${y} c .5 1.7 1.65 2.8 1.65 4.15 a 1.65 1.65 0 0 1 -3.3 0 c 0 -1.35 1.15 -2.45 1.65 -4.15 Z`} className="desk-window-drop"
@@ -190,7 +276,7 @@ function RainyWindow() {
           <path d="M5 5H83V107H5Z M5 29H83 M5 31H83 M44 5V29" strokeWidth=".8" opacity=".78" />
           <path d="M80 57V62" strokeWidth="1.1" opacity=".65" />
         </g>
-        {[[0, 0], [88, 0], [88, 112], [0, 112], [44, 30]].map(([x, y]) => (
+        {[[0, 0], [88, 0], [88, 112], [0, 112]].map(([x, y]) => (
           <circle key={`${x},${y}`} cx={x} cy={y} r="1.45" fill="currentColor" stroke="none" opacity=".78" />
         ))}
         <g fill="rgb(var(--accent))" stroke="none" pointerEvents="none" style={{ "--delay": "1.45s" } as CSSProperties}>
@@ -199,7 +285,7 @@ function RainyWindow() {
             <circle cx="88" cy="0" r="1.65" />
             <circle cx="88" cy="0" r="2.8" fill="none" stroke="rgb(var(--accent))" strokeWidth=".6" className="constellation-node-ripple" />
           </g>
-          <circle cx="44" cy="30" r="1.45" className="constellation-idle-cue constellation-follow-up" />
+          <circle cx="0" cy="0" r="1.45" className="constellation-idle-cue constellation-follow-up" />
           <circle cx="88" cy="112" r="1.45" className="constellation-idle-cue constellation-follow-up"
             style={{ "--cue-offset": "1.1s" } as CSSProperties} />
         </g>
