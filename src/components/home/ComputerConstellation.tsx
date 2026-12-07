@@ -219,8 +219,8 @@ function RainyWindow() {
         <defs>
           <clipPath id={glass}><rect x="5" y="5" width="78" height="102" rx="1" /></clipPath>
           <linearGradient id={sky} x2="0" y2="1">
-            <stop stopColor="var(--window-sky, #709dbf)" stopOpacity=".76" />
-            <stop offset="1" stopColor="var(--window-horizon, #efbd80)" stopOpacity=".58" />
+            <stop stopColor="var(--window-sky, #8bb6d5)" stopOpacity=".76" />
+            <stop offset="1" stopColor="var(--window-horizon, #f4cb92)" stopOpacity=".58" />
           </linearGradient>
         </defs>
         <g clipPath={`url(#${glass})`} className="desk-window-scene">
@@ -237,7 +237,7 @@ function RainyWindow() {
               fill="var(--window-hills, #78634e)" stroke="none" opacity=".43" />
             <path d="M0 100 Q7 87 17 93 Q22 79 34 90 Q43 82 51 95 Q57 82 69 87
               Q76 78 88 89 V112 H0Z"
-              fill="var(--window-leaves, #b55325)" stroke="none" opacity=".48" />
+              fill="var(--window-leaves, #c26833)" stroke="none" opacity=".48" />
             <path d="M13 113 Q18 76 12 41 L8 20 M18 113 Q21 75 17 46 L14 20
               M29 107 Q29 65 26 51 L22 32 M69 110 Q66 84 71 67 L77 52
               M79 113 Q75 90 80 78 L87 64 M60 108 Q58 84 63 69"
@@ -245,20 +245,20 @@ function RainyWindow() {
             <g className="desk-window-branches">
               <path d="M0 12 Q11 5 23 17 Q29 18 32 25 Q42 30 39 41 Q34 49 25 48 Q26 58 16 62 Q9 61 0 68Z
                 M88 49 Q78 46 74 54 Q66 49 63 58 Q54 56 52 64 Q51 71 60 74 Q65 82 74 76 Q80 82 88 77Z"
-                fill="var(--window-leaves, #b55325)" stroke="none" opacity=".8" />
+                fill="var(--window-leaves, #c26833)" stroke="none" opacity=".8" />
               <path d="M0 20 Q13 15 21 24 Q24 30 34 34 Q26 41 16 34 Q9 40 0 34Z
                 M61 62 Q67 54 76 59 Q82 53 88 56 V68 Q80 74 72 67 Q65 72 61 62Z
                 M20 41 Q29 33 37 41 Q32 51 20 41Z M7 51 Q11 44 22 46 Q21 53 7 51Z"
-                fill="var(--window-leaves-light, #efac42)" stroke="none" opacity=".85" />
+                fill="var(--window-leaves-light, #f6bb55)" stroke="none" opacity=".85" />
               <path d="M14 56 Q13 39 6 29 M15 48 Q23 39 31 36 M71 69 Q76 59 84 55 M73 65 Q66 58 59 59"
                 strokeWidth=".8" opacity=".72" />
             </g>
             <path d="M0 88 Q9 80 17 86 Q23 77 32 83 Q38 88 32 95 Q23 101 16 96
               Q11 105 0 101Z M88 80 Q78 74 71 81 Q61 79 63 89 Q66 98 75 94 Q80 103 88 98Z"
-              fill="var(--window-leaves, #b55325)" stroke="none" opacity=".78" />
+              fill="var(--window-leaves, #c26833)" stroke="none" opacity=".78" />
             <path d="M5 92 Q13 83 23 88 Q20 96 5 92Z M67 87 Q73 80 84 86 Q79 93 67 87Z
               M45 65 q4-3 6 1 q-3 3-6-1Z"
-              fill="var(--window-leaves-light, #efac42)" stroke="none" opacity=".84" />
+              fill="var(--window-leaves-light, #f6bb55)" stroke="none" opacity=".84" />
           </g>
           {(pinned || preview) && <WindowFlybys />}
           <g className="desk-window-rain" pointerEvents="none" fill="var(--window-rain, #526f81)" stroke="#d8eaf1" strokeWidth=".35" opacity=".74">
@@ -272,7 +272,7 @@ function RainyWindow() {
         <path d="M0 0 5 5 M88 0 83 5 M0 112 5 107 M88 112 83 107 M-5 113H93 M-3 116H91"
           strokeWidth=".75" pathLength="1" className="desk-window-outline" />
         <g className="desk-window-sash" pointerEvents="none">
-          <rect x="5" y="5" width="78" height="102" fill="#b3c7cf" fillOpacity=".25" stroke="none" />
+          <rect x="5" y="5" width="78" height="102" fill="#b3c7cf" fillOpacity=".15" stroke="none" />
           <path d="M5 5H83V107H5Z M5 29H83 M5 31H83 M44 5V29" strokeWidth=".8" opacity=".78" />
           <path d="M80 57V62" strokeWidth="1.1" opacity=".65" />
         </g>
