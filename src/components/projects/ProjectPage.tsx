@@ -16,7 +16,7 @@ const ProjectPage = ({
   year,
   children,
   headerClassName = "mb-10",
-  titleClassName = "text-3xl md:text-5xl font-bold tracking-tight leading-tight mb-3",
+  titleClassName = "text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-3",
 }: ProjectPageProps) => {
   return (
   <div className="project-background min-h-screen">
@@ -32,7 +32,7 @@ const ProjectPage = ({
       </Link>
 
       <header className={headerClassName}>
-        <h1 className={titleClassName}>{title}</h1>
+        <h1 className={`room-title-plaque ${titleClassName}`}>{title}</h1>
         <p className="text-lg text-muted-foreground">{year}</p>
       </header>
 

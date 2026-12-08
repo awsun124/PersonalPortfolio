@@ -7,7 +7,7 @@ const BinBotProject = () => {
       title="BinBot Recycling Sorter"
       year="2024"
       headerClassName="mb-8"
-      titleClassName="text-4xl md:text-5xl font-bold tracking-tight mb-2"
+      titleClassName="text-4xl md:text-6xl font-bold tracking-tight mb-2"
     >
       <section className="mb-12">
         <div className="space-y-4 text-muted-foreground leading-relaxed">

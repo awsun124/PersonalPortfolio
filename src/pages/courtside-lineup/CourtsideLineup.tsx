@@ -87,7 +87,7 @@ const CourtsideLineup = () => {
         </nav>
         <header className="lineup-intro">
           <p className="lineup-kicker">Courtside · {season}</p>
-          <h1>Build your <em>starting five.</em></h1>
+          <h1 className="room-title-plaque">Build your <em>starting five.</em></h1>
           <p>Fill five positions with 100 credits and see how they’d do over an 82-game season.</p>
         </header>
 

@@ -10,7 +10,7 @@ const JourneySection = () => {
 
   return (
     <section id="journey" aria-labelledby="journey-title" className="scroll-mt-32 py-12">
-      <h2 id="journey-title" className="text-3xl md:text-4xl font-bold tracking-tight">
+      <h2 id="journey-title" className="room-title-plaque text-4xl md:text-5xl font-bold tracking-tight">
         My Journey So Far
       </h2>
       <p className="text-sm text-muted-foreground mt-3 mb-8">

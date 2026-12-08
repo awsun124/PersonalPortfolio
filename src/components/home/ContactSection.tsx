@@ -5,7 +5,7 @@ const ContactSection = () => (
       className="space-panel relative z-10 rounded-[2.5rem] p-12 md:p-16 text-center animate-scale-in"
     >
       <div className="max-w-2xl mx-auto space-y-8">
-        <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
+        <h2 className="room-title-plaque text-4xl md:text-5xl font-bold tracking-tight text-foreground">
           Let's Connect
         </h2>
         <p className="text-xl text-muted-foreground leading-relaxed">

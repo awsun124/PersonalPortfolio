@@ -1079,3 +1079,17 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 }
 
 .hobby-card[data-revealed="true"] .hobby-photo-frame { border-color: rgb(var(--accent)); }
+
+.room-title-plaque {
+  --plaque-ink: #795745;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: .34em clamp(.65em, 4vw, 1.05em) .38em;
+  border: 1px solid var(--plaque-ink);
+  border-radius: 50% / 44%;
+  background: radial-gradient(ellipse at 50% 30%, #fbf4ea, #f3e5d6);
+  box-shadow: inset 0 0 0 3px #f7efe4, inset 0 0 0 4px #cfaf98, 1px 2px 0 rgb(77 51 36 / .13);
+  text-align: center;
+  text-wrap: balance;
+}

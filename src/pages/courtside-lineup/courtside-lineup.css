@@ -35,7 +35,7 @@
 }
 
 .lineup-intro h1 {
-  font-size: clamp(2.8rem, 7.3vw, 5.8rem);
+  font-size: clamp(2.85rem, 7.5vw, 6.1rem);
   line-height: 1.02;
   letter-spacing: -.065em;
   margin: .5rem 0 .85rem;
