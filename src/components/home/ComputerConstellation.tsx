@@ -414,6 +414,10 @@ const ComputerConstellation = () => {
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
         <defs>
+          <radialGradient id={`${maskId}-screen-glow`}>
+            <stop stopColor="#f5bb94" stopOpacity=".17" />
+            <stop offset="1" stopColor="#f5bb94" stopOpacity="0" />
+          </radialGradient>
           <mask id={`${maskId}-workspace`} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="600">
             <rect width="640" height="600" fill="white" />
             <polygon points={figureOutline} fill="black" />
@@ -432,6 +436,12 @@ const ComputerConstellation = () => {
 
           return (
             <g key={layerIndex} mask={mask ? `url(#${mask})` : undefined}>
+              {layerIndex === 0 && (
+                <g className="desk-screen-glow" fill={`url(#${maskId}-screen-glow)`} aria-hidden="true" pointerEvents="none">
+                  <rect x="104" y="84" width="159" height="192" />
+                  <rect x="345" y="139" width="204" height="141" />
+                </g>
+              )}
               {layerIndex === 0 && (
                 <path d="M60 367 320 390 585 367V382L320 405 60 382Z" fill="var(--room-walnut)"
                   fillOpacity=".16" className="constellation-star" style={{ "--delay": "0.75s" } as CSSProperties} />

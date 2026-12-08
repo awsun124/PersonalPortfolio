@@ -12,7 +12,6 @@ const ExploreHint = ({ className }: { className: string }) => (
 );
 
 const Hero = () => {
-  const [lightsDimmed, setLightsDimmed] = useState(false);
   const cableId = useId();
   const [legBounds, setLegBounds] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const heroRef = useRef<HTMLElement>(null);
@@ -49,7 +48,7 @@ const Hero = () => {
   }, []);
 
   return (
-  <section ref={heroRef} id="home" data-lights-dimmed={lightsDimmed} className="hero-room relative grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] items-center gap-8 lg:gap-3 pt-2 pb-6 lg:min-h-[calc(100svh-7rem)] lg:pl-6 xl:pl-10 lg:translate-x-6">
+  <section ref={heroRef} id="home" className="hero-room relative grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] items-center gap-8 lg:gap-3 pt-2 pb-6 lg:min-h-[calc(100svh-7rem)] lg:pl-6 xl:pl-10 lg:translate-x-6">
     <svg aria-hidden="true" focusable="false" className="computer-constellation pointer-events-none absolute inset-0 hidden h-full w-full lg:block" fill="none">
       <defs>
         <linearGradient id={`${cableId}-fade`}>
@@ -90,7 +89,7 @@ const Hero = () => {
         </p>
       </div>
       <ExploreHint className="relative mt-6 self-start lg:hidden" />
-      <BackpackSketch lightsDimmed={lightsDimmed} onToggleLights={() => setLightsDimmed((dimmed) => !dimmed)} />
+      <BackpackSketch />
       <div className="flex flex-wrap items-center gap-5 mt-5 lg:mt-auto lg:pt-4">
         <a href="#projects" className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-4 text-base sm:text-lg font-medium hover:bg-primary/90 transition-colors">
           View Projects <ArrowDown className="w-5 h-5" />

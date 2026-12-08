@@ -538,22 +538,24 @@ html:active-view-transition {
 
 .hero-room {
   isolation: isolate;
-  transition: color 300ms ease;
 }
 
 .hero-room::before {
   content: "";
   position: absolute;
-  inset: 0 -50vw;
+  inset: 0 auto 0 50%;
+  width: calc(100vw + 4rem);
+  transform: translateX(-50%);
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(120deg, #2c2624, #211e21 68%, #292426);
   opacity: 0;
+  will-change: opacity;
   transition: opacity 360ms ease;
 }
 
 .hero-room[data-lights-dimmed="true"],
-body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
+.pack-dialog[data-lights-dimmed="true"] {
   --foreground: 32 34% 93%;
   --muted-foreground: 29 18% 76%;
   --accent: 244 184 149;
@@ -569,11 +571,9 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 
 .hero-room[data-lights-dimmed="true"]::before { opacity: 1; }
 
-.hero-room .computer-constellation { transition: color 300ms ease; }
 .hero-room[data-lights-dimmed="true"] .computer-constellation { color: #e1bca7; }
-.hero-room[data-lights-dimmed="true"] [data-monitor] {
-  filter: drop-shadow(0 0 3px rgb(var(--accent) / 0.42));
-}
+.desk-screen-glow { opacity: 0; }
+.hero-room[data-lights-dimmed="true"] .desk-screen-glow { opacity: 1; }
 
 .tower-switch {
   position: absolute;

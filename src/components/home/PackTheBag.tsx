@@ -222,7 +222,10 @@ function PackTheBag({ onSolvedChange }, ref) {
         setDay(today);
       }
       setCountdown(timeUntilNextPuzzle());
-      dialog.current?.showModal();
+      if (dialog.current) {
+        dialog.current.dataset.lightsDimmed = String(Boolean(document.querySelector('.hero-room[data-lights-dimmed="true"]')));
+        dialog.current.showModal();
+      }
       setOpen(true);
     },
   }), [day, reset]);

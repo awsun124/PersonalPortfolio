@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { PackTheBagContext } from "./PackTheBag";
 import OnRepeat from "./OnRepeat";
@@ -68,12 +68,21 @@ const groups = [
   { lines: ["93,48 85,55 95,61", "111,46 119,52 112,60", "106,44 102,64"], detail: true, accent: true },
 ];
 
-type BackpackSketchProps = {
-  lightsDimmed: boolean;
-  onToggleLights: () => void;
-};
+function TowerSwitch() {
+  const [lightsDimmed, setLightsDimmed] = useState(false);
 
-const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => {
+  return (
+    <button type="button" className="tower-switch" onClick={(event) => {
+      const room = event.currentTarget.closest<HTMLElement>(".hero-room");
+      if (room) room.dataset.lightsDimmed = String(!lightsDimmed);
+      setLightsDimmed(!lightsDimmed);
+    }}>
+      <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
+    </button>
+  );
+}
+
+const BackpackSketch = () => {
   const { puzzle, puzzleSolved } = useOutletContext<PackTheBagContext>();
   return (
   <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0 lg:ml-6 lg:mt-6 lg:max-w-[38rem]">
@@ -158,9 +167,7 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "0.58s" } as CSSProperties} />
       <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
     </svg>
-    <button type="button" className="tower-switch" onClick={onToggleLights}>
-      <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
-    </button>
+    <TowerSwitch />
     <button type="button" className="pack-trigger" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}>
       <span className="hidden [@media(hover:hover)]:inline">{puzzleSolved ? "Puzzle solved today" : "Click to pack the bag"}</span>
       <span className="[@media(hover:hover)]:hidden">{puzzleSolved ? "Puzzle solved today" : "Tap to pack the bag"}</span>
