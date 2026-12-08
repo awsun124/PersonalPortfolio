@@ -81,7 +81,7 @@ function HobbyCard({ interest, index }: { interest: (typeof interests)[number]; 
 
   return (
   <div
-    className="relative min-w-0"
+      className="hobby-frame-mount relative mt-4 min-w-0"
     onPointerEnter={(event) => {
       if (event.pointerType === "mouse" && window.matchMedia("(hover: hover)").matches) setHovered(true);
     }}
@@ -97,6 +97,7 @@ function HobbyCard({ interest, index }: { interest: (typeof interests)[number]; 
       }
     }}
   >
+    <span className="gallery-frame-hanger" aria-hidden="true" />
     <button
       type="button"
       aria-label={`${interest.hobby}: ${pinned ? "close photos and story" : "keep photos and story open"}`}
@@ -106,17 +107,19 @@ function HobbyCard({ interest, index }: { interest: (typeof interests)[number]; 
       data-revealed={revealed}
       className="hobby-card flex flex-col w-full min-w-0 rounded-2xl text-left"
     >
-      <span className={`relative block w-full shrink-0 aspect-[5/4] overflow-hidden rounded-2xl border ${revealed ? "border-accent/70" : "border-border"}`}>
-        <span className={`absolute inset-0 transition-opacity duration-300 ${revealed ? "opacity-0 delay-150" : "opacity-100 delay-0"}`}>
-          <HobbyIllustration hobby={interest.hobby} />
+      <span className="hobby-photo-frame relative block w-full shrink-0 aspect-[5/4]">
+        <span className="hobby-photo-mat absolute inset-1.5 overflow-hidden">
+          <span className={`absolute inset-0 transition-opacity duration-300 ${revealed ? "opacity-0 delay-150" : "opacity-100 delay-0"}`}>
+            <HobbyIllustration hobby={interest.hobby} />
+          </span>
+          {interest.photos.map(({ src }, photoIndex) => (
+            <img key={src} src={src} alt={photoIndex === currentPhoto ? photo.alt : ""}
+              loading="lazy" aria-hidden={!revealed || photoIndex !== currentPhoto}
+              style={{ objectPosition: interest.photos[photoIndex].position }}
+              className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-opacity motion-safe:duration-300 ${revealed && photoIndex === currentPhoto ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
         </span>
-        {interest.photos.map(({ src }, photoIndex) => (
-          <img key={src} src={src} alt={photoIndex === currentPhoto ? photo.alt : ""}
-            loading="lazy" aria-hidden={!revealed || photoIndex !== currentPhoto}
-            style={{ objectPosition: interest.photos[photoIndex].position }}
-            className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-opacity motion-safe:duration-300 ${revealed && photoIndex === currentPhoto ? "opacity-100" : "opacity-0"}`}
-          />
-        ))}
       </span>
       <span className="block w-full text-center text-sm tracking-[0.2em] uppercase text-muted-foreground mt-4">{interest.hobby}</span>
       <span

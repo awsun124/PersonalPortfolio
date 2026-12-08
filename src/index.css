@@ -1000,3 +1000,82 @@ body:has(.hero-room[data-lights-dimmed="true"]) .pack-dialog {
 .hero-room .headphones-scene:has(.tower-switch:is(:hover, :focus-visible)) .tower-art {
   color: rgb(var(--accent));
 }
+
+.project-gallery-card {
+  --frame-ink: #795745;
+  --frame-edge: #ae8973;
+  position: relative;
+  margin-top: 1.1rem;
+  padding: .5rem;
+  border: 1px solid var(--frame-ink);
+  border-radius: 2px;
+  background:
+    linear-gradient(45deg, transparent 46%, var(--frame-edge) 47% 53%, transparent 54%) top left / .5rem .5rem no-repeat,
+    linear-gradient(-45deg, transparent 46%, var(--frame-edge) 47% 53%, transparent 54%) top right / .5rem .5rem no-repeat,
+    linear-gradient(-45deg, transparent 46%, var(--frame-edge) 47% 53%, transparent 54%) bottom left / .5rem .5rem no-repeat,
+    linear-gradient(45deg, transparent 46%, var(--frame-edge) 47% 53%, transparent 54%) bottom right / .5rem .5rem no-repeat,
+    #d8bda9;
+  box-shadow: 2px 3px 0 rgb(77 51 36 / .13);
+}
+
+.gallery-frame-hanger {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 3.25rem;
+  height: 1rem;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(to bottom right, transparent 48%, var(--frame-ink) 49% 51%, transparent 52%) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 48%, var(--frame-ink) 49% 51%, transparent 52%) right / 50% 100% no-repeat;
+  pointer-events: none;
+}
+
+.gallery-frame-hanger::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--frame-ink);
+  transform: translate(-50%, -50%);
+}
+
+.project-card-mat {
+  border: 1px solid var(--frame-ink);
+  border-radius: 1px;
+  background: #f7efe4;
+  box-shadow: inset 1px 2px 3px rgb(62 43 30 / .08);
+}
+
+.project-gallery-card:is(:hover, :focus-visible) {
+  box-shadow: 3px 5px 0 rgb(77 51 36 / .17);
+}
+
+.project-gallery-card:is(:hover, :focus-visible) .project-card-mat > :last-child {
+  color: rgb(var(--accent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-gallery-card { transition: box-shadow 180ms ease; }
+}
+
+
+.hobby-frame-mount { --frame-ink: #795745; }
+
+.hobby-photo-frame {
+  border: 1px solid var(--frame-ink);
+  border-radius: 1rem;
+  background: #e7d7c6;
+  box-shadow: inset 0 0 0 1px #f4e9dc, 2px 3px 0 rgb(77 51 36 / .12);
+}
+
+.hobby-photo-mat {
+  border: 1px solid #b6957c;
+  border-radius: .7rem;
+  background: #f7efe4;
+}
+
+.hobby-card[data-revealed="true"] .hobby-photo-frame { border-color: rgb(var(--accent)); }

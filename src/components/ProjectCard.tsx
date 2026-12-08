@@ -10,14 +10,13 @@ const ProjectCard = ({ project, index }: ProjectCardProps) => (
   <Link
     viewTransition
     to={`/project/${project.id}`}
-    className={`space-card block rounded-3xl p-6 hover:scale-[1.02] transition-all animate-slide-up stagger-${Math.min(index + 1, 3)}`}
+    className={`project-gallery-card flex min-w-0 flex-col animate-slide-up stagger-${Math.min(index + 1, 3)}`}
   >
-    <div className="space-y-3">
-      <p className="text-sm text-accent">
-        {project.category} • {project.year}
-      </p>
-      <h3 className="text-2xl font-bold text-foreground">{project.title}</h3>
-      <p className="text-muted-foreground">View project →</p>
+    <span className="gallery-frame-hanger" aria-hidden="true" />
+    <div className="project-card-mat flex flex-1 flex-col p-5 sm:p-6">
+      <p className="mb-2 text-sm text-accent">{project.category} • {project.year}</p>
+      <h3 className="mb-4 text-xl font-bold text-foreground sm:text-2xl">{project.title}</h3>
+      <p className="mt-auto text-muted-foreground">View project →</p>
     </div>
   </Link>
 );
