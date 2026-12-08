@@ -45,7 +45,8 @@ const details = [
   "392,118 381,132",
 ];
 
-const towerTransform = "translate(365 162) scale(0.96) translate(-365 -162)";
+const towerTransform = "translate(335 176) scale(1.025) translate(-315 -162)";
+const headphonesTransform = "translate(8 0)";
 const stand = [
   "252.6,160.3 252.6,43.7 257.5,43.7 257.5,160.3 252.6,160.3",
   "242.9,41.7 254.7,38.2 271.0,36.8 268.9,41.7 257.5,43.7 252.6,43.7 242.9,41.7",
@@ -54,12 +55,12 @@ const stand = [
   "257.5,155.1 291.1,166.9",
 ];
 
-const cable = "415.88,139.92 436,143 450,154 473,161 502,162 531,156 551,144 573,122 598,109 623,104 639,105";
+const cable = "440.575,152.425 453,155 463,159 473,162 502,162 531,156 551,144 573,122 598,109 623,104 639,105";
 // Keep the headphones and tower details aligned with their outlines.
 const groups = [
   { lines: outlines.slice(0, 9), detail: false },
-  { lines: stand, detail: false },
-  { lines: outlines.slice(9, 15), detail: false, headphones: true },
+  { lines: stand, detail: false, transform: headphonesTransform },
+  { lines: outlines.slice(9, 15), detail: false, headphones: true, transform: headphonesTransform },
   { lines: outlines.slice(15), detail: false, transform: towerTransform },
   { lines: details.slice(0, 3), detail: true },
   { lines: details.slice(3), detail: true, transform: towerTransform },
@@ -75,7 +76,7 @@ type BackpackSketchProps = {
 const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) => {
   const { puzzle, puzzleSolved } = useOutletContext<PackTheBagContext>();
   return (
-  <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0">
+  <div className="headphones-scene relative w-full max-w-xl my-3 shrink-0 lg:ml-6 lg:mt-6 lg:max-w-[38rem]">
     <svg
       viewBox="10 0 640 185"
       fill="none"
@@ -87,7 +88,7 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         <path d="M69 137 99 154 190 143V164L92 176 64 159Z" fill="var(--room-walnut)" fillOpacity=".16" />
         <path d="M198.5 92 206.8 92.3 221 112.8 222.8 129.8 215.1 139.2 203.7 129.1 195 111.4Z
           M273.1 85.4 280.4 76.7 290.8 76.7 294.6 88.5 295.6 102.7 289.7 117.6 281.1 126.7 274.1 125.3 268.6 122.9 267.5 101.7Z"
-          fill="var(--room-walnut)" fillOpacity=".16" />
+          fill="var(--room-walnut)" fillOpacity=".16" transform={headphonesTransform} />
         <path d="M365 36 418 30V154L363 162Z" transform={towerTransform}
           fill="var(--room-walnut)" fillOpacity=".16" />
       </g>
@@ -95,7 +96,7 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
 
         return (
-          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : transform ? "tower-art" : groupIndex === 0 ? "backpack-art" : undefined}>
+          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : transform === towerTransform ? "tower-art" : groupIndex === 0 ? "backpack-art" : undefined}>
             {lines.map((points, index) => (
               <polyline
                 key={points}
@@ -140,7 +141,7 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
           <circle cx="130" cy="25" r="2.3" className="constellation-idle-cue constellation-follow-up" />
         </g>
       )}
-      <g fill="rgb(var(--accent))" className="constellation-idle-cue" style={{ "--delay": "2.33s" } as CSSProperties}>
+      <g transform={headphonesTransform} fill="rgb(var(--accent))" className="constellation-idle-cue" style={{ "--delay": "2.33s" } as CSSProperties}>
         <circle cx="252.9" cy="25" r="6" opacity="0.15" />
         <circle cx="252.9" cy="25" r="2.5" opacity="0.8" />
         <circle cx="252.9" cy="25" r="5" fill="none" stroke="currentColor" strokeWidth="0.8" className="constellation-node-ripple" />
@@ -151,7 +152,7 @@ const BackpackSketch = ({ lightsDimmed, onToggleLights }: BackpackSketchProps) =
         <circle cx="410" cy="39" r="3" />
         <circle cx="410" cy="39" r="5" fill="none" stroke="rgb(var(--accent))" strokeWidth="0.8" className="constellation-node-ripple" />
       </g>
-      <circle cx="267.5" cy="27.4" r="2.3" fill="rgb(var(--accent))"
+      <circle transform={headphonesTransform} cx="267.5" cy="27.4" r="2.3" fill="rgb(var(--accent))"
         className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "2.33s" } as CSSProperties} />
       <circle cx="392" cy="118" r="2.3" transform={towerTransform} fill="rgb(var(--accent))"
         className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "0.58s" } as CSSProperties} />
