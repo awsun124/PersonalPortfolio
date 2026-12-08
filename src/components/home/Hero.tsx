@@ -81,9 +81,14 @@ const Hero = () => {
           className="w-44 h-44 lg:w-36 lg:h-36 xl:w-48 xl:h-48 2xl:w-56 2xl:h-56 shrink-0 rounded-full bg-[#D5C3B5] object-cover"
         />
       </div>
-      <p className="text-muted-foreground text-lg sm:text-xl xl:text-2xl leading-relaxed max-w-xl">
-        I study Computer Science and Statistics at Duke. Unfamiliarity motivates me to explore. Building and innovating lets me turn that curiosity into something real through code, AI, and machine learning.
-      </p>
+      <div className="grid text-muted-foreground text-lg sm:text-xl xl:text-2xl leading-relaxed max-w-xl">
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+          I study Computer Science and Statistics at Duke. Unfamiliarity motivates me to explore. Building and innovating lets me turn that curiosity into something real through code, AI, and machine learning.
+        </span>
+        <p className="col-start-1 row-start-1">
+          I study computer science and statistics at Duke. I build software and use data and machine learning to explore questions I’m curious about.
+        </p>
+      </div>
       <ExploreHint className="relative mt-6 self-start lg:hidden" />
       <BackpackSketch lightsDimmed={lightsDimmed} onToggleLights={() => setLightsDimmed((dimmed) => !dimmed)} />
       <div className="flex flex-wrap items-center gap-5 mt-5 lg:mt-auto lg:pt-4">
