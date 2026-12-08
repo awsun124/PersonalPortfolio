@@ -1,49 +1,67 @@
+#journey {
+  --board-walnut: #92705b;
+}
+
+.journey-board {
+  padding: clamp(.85rem, 3vw, 2rem);
+  border: 1px solid var(--board-walnut);
+  border-radius: .55rem;
+  background: #f1e9df;
+  box-shadow: inset 0 0 0 4px #d4b69c, inset 0 0 0 5px #b49781, 0 5px 13px rgb(69 45 29 / .12);
+}
+
 .journey-timeline {
-  position: relative;
-  --line-position: 0.5rem;
-}
-
-.journey-timeline::before {
-  content: "";
-  position: absolute;
-  top: 1.9rem;
-  bottom: 0.5rem;
-  left: var(--line-position);
-  width: 1px;
-  background: hsl(var(--border));
-}
-
-.journey-stop {
-  position: relative;
-  padding: 0 0 0.5rem 2rem;
-}
-
-.journey-dot {
-  position: absolute;
-  top: 1.65rem;
-  left: calc(var(--line-position) - 4px);
-  width: 9px;
-  height: 9px;
-  border: 1px solid rgb(var(--accent));
-  border-radius: 50%;
-  background: hsl(var(--background));
-  transition: background-color 180ms ease;
+  display: grid;
+  gap: 1rem;
+  align-items: start;
 }
 
 .journey-card {
+  position: relative;
   min-width: 0;
-  border: 1px solid transparent;
-  border-radius: 1rem;
+  border: 1px solid #d0b79f;
+  border-radius: 3px;
+  --note-paper: #fcf6ec;
+  background:
+    linear-gradient(to right, transparent 15px, rgb(165 95 73 / .18) 15px 16px, transparent 16px),
+    repeating-linear-gradient(to bottom, transparent 0 23px, rgb(131 107 86 / .11) 23px 24px),
+    var(--note-paper);
+  box-shadow: 1px 3px 4px rgb(77 51 36 / .15);
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.journey-stop[data-open="true"] .journey-card {
-  border-color: hsl(var(--border));
-  background: hsl(var(--card));
+.journey-card::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 19px;
+  height: 30px;
+  background:
+    radial-gradient(ellipse at 34% 28%, #e6b49a 4%, #bf795c 38%, #9d5941 63%, #79412f 72%, transparent 76%) center top / 16px 9px no-repeat,
+    linear-gradient(90deg, #8e4c34, #d49a7a 38%, #af6347 72%, #80402e) center top 6px / 7px 14px no-repeat,
+    radial-gradient(ellipse at 35% 30%, #e9b69a 0%, transparent 66%) center top 16px / 12px 7px no-repeat,
+    radial-gradient(ellipse closest-side, #c18261 42%, #a96348 75%, #874933 91%, transparent 100%) center top 14px / 19px 12px no-repeat,
+    linear-gradient(90deg, #614b42, #b6aaa1) center bottom 1px / 1px 7px no-repeat;
+  filter: drop-shadow(2px 3px 2px rgb(69 42 28 / .37));
+  transform: translateX(-50%) rotate(8deg);
+  pointer-events: none;
 }
 
-.journey-stop[data-open="true"] .journey-dot {
-  background: rgb(var(--accent));
+.journey-card::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: .65rem;
+  height: .65rem;
+  background: linear-gradient(135deg, #e5d2be 48%, #cab19b 51%, transparent 54%);
+  pointer-events: none;
+}
+
+.journey-stop[data-open="true"] .journey-card {
+  border-color: var(--board-walnut);
+  --note-paper: #fffbf4;
 }
 
 .journey-toggle {
@@ -54,7 +72,7 @@
   width: 100%;
   padding: 1.25rem;
   text-align: left;
-  border-radius: 1rem;
+  border-radius: 3px;
 }
 
 .journey-plus {
@@ -81,24 +99,14 @@
   overflow: hidden;
 }
 
-.journey-continuation {
-  position: relative;
-  height: 3rem;
-  margin-left: calc(var(--line-position) - 0.5rem);
-  display: flex;
-  align-items: flex-end;
-  color: hsl(var(--muted-foreground));
-}
-
-@media (min-width: 1024px) {
-  .journey-timeline { --line-position: 50%; }
-  .journey-stop { display: grid; grid-template-columns: 1fr 1fr; padding-left: 0; }
-  .journey-stop:nth-child(odd) .journey-card { grid-column: 1; margin-right: 2rem; }
-  .journey-stop:nth-child(even) .journey-card { grid-column: 2; margin-left: 2rem; }
+@media (min-width: 768px) {
+  .journey-timeline { gap: 1.4rem; }
+  .journey-stop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+  .journey-stop:nth-child(even) .journey-card { grid-column: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-card, .journey-dot, .journey-plus, .journey-details {
+  .journey-card, .journey-plus, .journey-details {
     transition: none;
   }
 }
