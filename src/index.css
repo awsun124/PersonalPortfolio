@@ -95,16 +95,10 @@
     background-repeat: repeat;
   }
 
-  .space-panel,
-  .space-card {
+  .space-panel {
     border: 1px solid hsl(var(--border) / 0.65);
     background: hsl(var(--card));
     box-shadow: 0 12px 36px rgb(62 43 30 / 0.06);
-  }
-
-  .space-card:hover {
-    border-color: rgb(var(--accent) / 0.5);
-    box-shadow: 0 18px 40px rgb(62 43 30 / 0.12);
   }
 
   .project-background main {
@@ -160,20 +154,8 @@
     animation: scaleIn 0.5s ease-out;
   }
 
-  .stagger-1 {
-    animation-delay: 0.1s;
-    opacity: 0;
-    animation-fill-mode: forwards;
-  }
-
   .stagger-2 {
     animation-delay: 0.2s;
-    opacity: 0;
-    animation-fill-mode: forwards;
-  }
-
-  .stagger-3 {
-    animation-delay: 0.3s;
     opacity: 0;
     animation-fill-mode: forwards;
   }

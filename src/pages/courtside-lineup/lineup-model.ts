@@ -8,9 +8,8 @@ export const snapshotDate = new Intl.DateTimeFormat("en-US", {
 export type Player = (typeof players)[number];
 export const budget = 100;
 export const positions = ["PG", "SG", "SF", "PF", "C"] as const;
-export type Position = (typeof positions)[number];
 export const lineupSize = positions.length;
-export type DraftSlots = (Player | null)[];
+type DraftSlots = (Player | null)[];
 export const emptyDraft = (): DraftSlots => positions.map(() => null);
 
 // Above-average scoring has diminishing returns when multiple players share
@@ -24,7 +23,7 @@ const fullMask = (1 << lineupSize) - 1;
 const eligibleSlots = (player: Player) => positions.flatMap((position, slot) => player.positions.includes(position) ? [slot] : []);
 const playersByPrice = [...players].sort((a, b) => a.cost - b.cost);
 
-export const skills = [
+const skills = [
   { id: "shooting", label: "Outside shooting", stat: "Threes made", role: "Shooter" },
   { id: "playmaking", label: "Playmaking", stat: "Assists", role: "Creator" },
   { id: "rebounding", label: "Rebounding", stat: "Rebounds", role: "Rebounder" },

@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-export type Feature = {
+type Feature = {
   title: string;
   description: string;
   icon: LucideIcon;

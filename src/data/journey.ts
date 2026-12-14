@@ -1,4 +1,4 @@
-export type JourneyMilestone = {
+type JourneyMilestone = {
   id: number;
   date: string;
   title: string;
