@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import type { RoomLighting } from "@/App";
 import { useOutletContext } from "react-router-dom";
 import type { PackTheBagContext } from "./PackTheBag";
 import OnRepeat from "./OnRepeat";
@@ -69,15 +70,11 @@ const groups = [
 ];
 
 function TowerSwitch() {
-  const [lightsDimmed, setLightsDimmed] = useState(false);
+  const { lightsDimmed, toggleRoomLights } = useOutletContext<RoomLighting>();
 
   return (
-    <button type="button" className="tower-switch" onClick={(event) => {
-      const room = event.currentTarget.closest<HTMLElement>(".hero-room");
-      if (room) room.dataset.lightsDimmed = String(!lightsDimmed);
-      setLightsDimmed(!lightsDimmed);
-    }}>
-      <span>{lightsDimmed ? "Click to turn the lights back on" : "Click to dim the lights"}</span>
+    <button type="button" className="tower-switch" onClick={toggleRoomLights}>
+      <span>{lightsDimmed ? "Click to turn the lights on" : "Click to dim the lights"}</span>
     </button>
   );
 }

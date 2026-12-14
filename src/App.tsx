@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider,
@@ -18,10 +19,33 @@ import DigitalTwinProject from "./pages/DigitalTwinProject";
 import CourtsideProject from "./pages/CourtsideProject";
 import CourtsideLineup from "./pages/courtside-lineup/CourtsideLineup";
 
+export type RoomLighting = { lightsDimmed: boolean; toggleRoomLights: () => void };
+
 function PortfolioLayout() {
   const { pathname, hash } = useLocation();
   const puzzle = useRef<PackTheBagHandle>(null);
   const [puzzleSolved, setPuzzleSolved] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem("portfolio-theme") !== "light";
+    } catch {
+      return true;
+    }
+  });
+  const [roomOverride, setRoomOverride] = useState(false);
+  const lightsDimmed = darkMode !== roomOverride;
+  const toggleRoomLights = () => setRoomOverride((current) => !current);
+
+  useLayoutEffect(() => {
+    const theme = darkMode ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      // The current theme still works when storage is unavailable.
+    }
+  }, [darkMode]);
+
   const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
@@ -32,7 +56,15 @@ function PortfolioLayout() {
 
   return (
     <>
-      <Outlet context={{ puzzle, puzzleSolved }} />
+      <Outlet context={{ puzzle, puzzleSolved, lightsDimmed, toggleRoomLights }} />
+      <button type="button" className="site-theme-toggle"
+        onClick={() => {
+          setRoomOverride(false);
+          setDarkMode((current) => !current);
+        }}>
+        {darkMode ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+        {darkMode ? "Light mode" : "Dark mode"}
+      </button>
       <PackTheBag ref={puzzle} onSolvedChange={setPuzzleSolved} />
       <ConstellationCursor />
       <ScrollRestoration />

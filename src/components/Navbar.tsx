@@ -1,7 +1,8 @@
 import { useEffect, useState, type SVGProps } from "react";
 import { Check, FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
-import { Link, useLocation, useOutletContext } from "react-router-dom";
+import { Link, useLocation, useOutletContext, type LinkProps } from "react-router-dom";
 
+import HomeSectionLink from "@/components/home/HomeSectionLink";
 import type { PackTheBagContext } from "@/components/home/PackTheBag";
 
 function BasketballIcon(props: SVGProps<SVGSVGElement>) {
@@ -35,13 +36,6 @@ const Navbar = () => {
       return;
     }
 
-    if (location.hash === "#home") {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    } else {
-      const target = location.hash && document.getElementById(location.hash.slice(1));
-      if (target) target.scrollIntoView({ behavior: "auto" });
-    }
-
     const updateSection = () => {
       let current = "";
       for (const { id, path } of navItems) {
@@ -56,21 +50,17 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", updateSection);
   }, [location.pathname, location.hash]);
 
-  const links = navItems.map(({ label, id, icon: Icon, path }) => (
-    <Link
-      key={id}
-      to={path ?? `/#${id}`}
-      viewTransition={location.pathname !== (path ?? "/")}
-      onClick={() => {
-        setIsMenuOpen(false);
-        if (!path && location.pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
-      }}
-      aria-current={activeSection === id ? (path ? "page" : "location") : undefined}
-      className={`flex items-center gap-3 rounded-full px-5 py-4 text-base transition-colors ${activeSection === id ? "bg-accent/10 text-accent" : path ? "text-muted-foreground hover:bg-accent/10 hover:text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-    >
-      <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />{label}
-    </Link>
-  ));
+  const links = navItems.map(({ label, id, icon: Icon, path }) => {
+    const props: Pick<LinkProps, "onClick" | "aria-current" | "className" | "children"> = {
+      onClick: () => setIsMenuOpen(false),
+      "aria-current": activeSection === id ? (path ? "page" : "location") : undefined,
+      className: `flex items-center gap-3 rounded-full px-5 py-4 text-base transition-colors ${activeSection === id ? "bg-accent/10 text-accent" : path ? "text-muted-foreground hover:bg-accent/10 hover:text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`,
+      children: <><Icon className="w-5 h-5 shrink-0" aria-hidden="true" />{label}</>,
+    };
+    return path
+      ? <Link key={id} to={path} viewTransition={location.pathname !== path} {...props} />
+      : <HomeSectionLink key={id} section={id} {...props} />;
+  });
 
   const dailyPuzzle = (
     <button type="button" aria-haspopup="dialog" onClick={() => puzzle.current?.show()}
@@ -85,10 +75,10 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 p-3 lg:fixed lg:top-1/2 lg:right-5 lg:-translate-y-1/2 lg:p-0">
       <nav aria-label="Main navigation" className="pill-nav flex items-center justify-between px-5 py-3 lg:flex-col lg:rounded-[2rem] lg:p-4 lg:gap-5">
-        <Link to="/#home" viewTransition={location.pathname !== "/"} aria-label="Andy Sun, home" onClick={() => { setIsMenuOpen(false); if (location.pathname === "/") window.scrollTo({ top: 0, behavior: "auto" }); }} className="font-serif font-bold lg:py-3">
+        <HomeSectionLink section="home" aria-label="Andy Sun, home" onClick={() => setIsMenuOpen(false)} className="font-serif font-bold lg:py-3">
           <span className="lg:hidden">Andy Sun</span>
           <House className="hidden lg:block w-6 h-6" />
-        </Link>
+        </HomeSectionLink>
         <div className="hidden lg:flex flex-col gap-2 border-t border-border/60 pt-3">{links}{dailyPuzzle}</div>
         <button type="button" className="lg:hidden p-2" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => setIsMenuOpen(!isMenuOpen)}>
           {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

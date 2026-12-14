@@ -1,3 +1,4 @@
+import HomeSectionLink from "./HomeSectionLink";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 
 import { Link } from "react-router-dom";
@@ -203,15 +204,20 @@ function WindowFlybys() {
   );
 }
 
-function RainyWindow() {
+export type WindowState = {
+  pinned: boolean;
+  preview: boolean;
+  onPinnedChange: (pinned: boolean) => void;
+  onPreviewChange: (preview: boolean) => void;
+};
+
+function RainyWindow({ pinned, preview, onPinnedChange, onPreviewChange }: WindowState) {
   const glass = useId();
   const sky = useId();
-  const [pinned, setPinned] = useState(false);
-  const [preview, setPreview] = useState(false);
 
   const toggleWindow = () => {
-    setPinned(!pinned);
-    setPreview(false);
+    onPinnedChange(!pinned);
+    onPreviewChange(false);
   };
 
   return (
@@ -293,8 +299,8 @@ function RainyWindow() {
         <rect className="desk-window-hit" x="5" y="5" width="78" height="102"
           fill="transparent" stroke="none" pointerEvents="all" role="button" tabIndex={0}
           aria-label="Keep window open" aria-pressed={pinned}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(true); }}
-          onPointerLeave={() => setPreview(false)}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") onPreviewChange(true); }}
+          onPointerLeave={() => onPreviewChange(false)}
           onClick={toggleWindow}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== " ") return;
@@ -396,7 +402,7 @@ function DeskLamp() {
   );
 }
 
-const ComputerConstellation = () => {
+const ComputerConstellation = (windowState: WindowState) => {
   const maskId = useId();
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
   const layers = [
@@ -409,7 +415,7 @@ const ComputerConstellation = () => {
   return (
     <div className="computer-constellation relative w-full max-w-2xl mx-auto lg:-translate-x-8 lg:scale-[1.15]" data-active-target={activeTarget}>
       <svg viewBox="40 -127 582 692" fill="none" className="w-full h-auto overflow-visible">
-        <RainyWindow />
+        <RainyWindow {...windowState} />
         <DeskLamp />
         <circle data-desk-cable cx="170" cy="385" r="1" opacity="0" />
         <rect data-desk-leg x="82" y="384" width="18" height="147" opacity="0" />
@@ -477,9 +483,9 @@ const ComputerConstellation = () => {
           { id: "projects", label: "View projects", x: 104, y: 84, width: 159, height: 192, labelY: 232, labelWidth: 119 },
           { id: "journey", label: "My journey", x: 345, y: 139, width: 204, height: 141, labelY: 233, labelWidth: 103 },
         ].map((monitor) => (
-          <a
+          <HomeSectionLink
             key={monitor.id}
-            href={`#${monitor.id}`}
+            section={monitor.id}
             aria-label={monitor.label}
             className="monitor-link"
             onMouseEnter={() => setActiveTarget(monitor.id)}
@@ -490,10 +496,10 @@ const ComputerConstellation = () => {
             <rect x={monitor.x} y={monitor.y} width={monitor.width} height={monitor.height} fill="transparent" className="monitor-hit" />
             {monitor.id === "projects" ? <ProjectsPreview /> : <JourneyPreview />}
             <SceneLabel x={monitor.x + (monitor.width - monitor.labelWidth) / 2} y={monitor.labelY} width={monitor.labelWidth}>{monitor.label}</SceneLabel>
-          </a>
+          </HomeSectionLink>
         ))}
-        <a
-          href="#about"
+        <HomeSectionLink
+          section="about"
           aria-label="About me"
           className="monitor-link"
           onMouseEnter={() => setActiveTarget("about")}
@@ -503,7 +509,7 @@ const ComputerConstellation = () => {
         >
           <polygon points={figureOutline} fill="transparent" className="monitor-hit" />
           <SceneLabel x={257} y={303} width={98}>About me</SceneLabel>
-        </a>
+        </HomeSectionLink>
         <g transform="translate(-83 -10)">
           <g transform="translate(-28 -42)">
             <Link to="/courtside-lineup" viewTransition className="basketball-link" aria-label="Play the Courtside lineup game">
