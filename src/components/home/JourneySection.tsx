@@ -9,7 +9,7 @@ const JourneySection = () => {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
-    <section id="journey" aria-labelledby="journey-title" className="scroll-mt-32 py-12">
+    <section id="journey" aria-labelledby="journey-title" className="scroll-mt-10 lg:scroll-mt-[-2.5rem] pt-[3.75rem] pb-12 md:pt-[4.25rem]">
       <h2 id="journey-title" className="room-title-plaque text-4xl md:text-5xl font-bold tracking-tight">
         My Journey So Far
       </h2>

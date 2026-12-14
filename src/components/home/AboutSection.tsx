@@ -152,7 +152,7 @@ function HobbyCard({ interest, index }: { interest: (typeof interests)[number]; 
 
 const AboutSection = () => {
   return (
-  <section id="about" className="scroll-mt-32 pt-12 space-y-8">
+  <section id="about" className="scroll-mt-10 lg:scroll-mt-[-2.5rem] pt-[3.75rem] md:pt-[4.25rem] space-y-8">
     <h2 className="room-title-plaque text-4xl md:text-5xl font-bold tracking-tight text-foreground animate-slide-up">
       About
     </h2>

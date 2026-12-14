@@ -1,8 +1,8 @@
 const ContactSection = () => (
-  <div className="relative my-20">
+  <div className="relative mt-[5.75rem] mb-20 md:mt-[6.25rem]">
     <section
       id="contact"
-      className="space-panel relative z-10 rounded-[2.5rem] p-12 md:p-16 text-center animate-scale-in"
+      className="space-panel scroll-mt-10 lg:scroll-mt-[-2.5rem] relative z-10 rounded-[2.5rem] p-12 md:p-16 text-center animate-scale-in"
     >
       <div className="max-w-2xl mx-auto space-y-8">
         <h2 className="room-title-plaque text-4xl md:text-5xl font-bold tracking-tight text-foreground">
