@@ -32,7 +32,7 @@ const ProjectPage = ({
       </Link>
 
       <header className={headerClassName}>
-        <h1 className={`room-title-plaque ${titleClassName}`}>{title}</h1>
+        <h1 className={titleClassName}>{title}</h1>
         <p className="text-lg text-muted-foreground">{year}</p>
       </header>
 
