@@ -1,5 +1,5 @@
 import { useEffect, useState, type SVGProps } from "react";
-import { Check, FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
+import { Briefcase, Check, FolderOpen, House, Mail, Menu, Puzzle, Route, UserRound, X } from "lucide-react";
 import { Link, useLocation, useOutletContext, type LinkProps } from "react-router-dom";
 
 import HomeSectionLink from "@/components/home/HomeSectionLink";
@@ -17,6 +17,7 @@ function BasketballIcon(props: SVGProps<SVGSVGElement>) {
 const lineupPath = "/courtside-lineup";
 const navItems = [
   { label: "About", id: "about", icon: UserRound },
+  { label: "Experience", id: "experience", icon: Briefcase, path: "/experience" },
   { label: "Projects", id: "projects", icon: FolderOpen },
   { label: "Lineup game", id: "lineup-game", icon: BasketballIcon, path: lineupPath },
   { label: "Journey", id: "journey", icon: Route },
@@ -32,7 +33,7 @@ const Navbar = () => {
   useEffect(() => {
     setIsMenuOpen(false);
     if (location.pathname !== "/") {
-      setActiveSection(location.pathname === lineupPath ? "lineup-game" : "projects");
+      setActiveSection(navItems.find(({ path }) => path === location.pathname)?.id ?? "projects");
       return;
     }
 

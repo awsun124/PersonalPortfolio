@@ -7,6 +7,7 @@ import {
 
 import ConstellationCursor from "@/components/ConstellationCursor";
 import PackTheBag, { type PackTheBagHandle } from "@/components/home/PackTheBag";
+import ExperiencePage from "./pages/ExperiencePage";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
 import PenaltyKickProject from "./pages/PenaltyKickProject";
@@ -75,6 +76,7 @@ function PortfolioLayout() {
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<PortfolioLayout />}>
     <Route path="/" element={<HomePage />} />
+    <Route path="/experience" element={<ExperiencePage />} />
     <Route path="/courtside-lineup" element={<CourtsideLineup />} />
     <Route path="/project/courtside-agent" element={<CourtsideProject />} />
     <Route

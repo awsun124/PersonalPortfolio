@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 type ProjectPageProps = {
   title: string;
-  year: string;
+  year?: string;
   children: ReactNode;
   headerClassName?: string;
   titleClassName?: string;
@@ -33,7 +33,7 @@ const ProjectPage = ({
 
       <header className={headerClassName}>
         <h1 className={titleClassName}>{title}</h1>
-        <p className="text-lg text-muted-foreground">{year}</p>
+        {year && <p className="text-lg text-muted-foreground">{year}</p>}
       </header>
 
       {children}
