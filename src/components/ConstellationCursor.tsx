@@ -22,7 +22,10 @@ export default function ConstellationCursor() {
     let position: Point | undefined;
     let samples: Sample[] = [];
     let trailDirty = false;
-    let hitTestOnScroll = false;
+    const owner = cursor.closest("dialog");
+    let visible = false;
+    let interactive = false;
+    let renderedSamples = 0;
     let frame = 0;
 
     const clearTrail = () => {
@@ -35,22 +38,17 @@ export default function ConstellationCursor() {
       frame = 0;
       if (!position) return;
 
-      if (hitTestOnScroll) {
-        const target = document.elementFromPoint(position.x, position.y);
-        cursor.toggleAttribute("data-interactive", Boolean(target?.closest(targetSelector)));
-        hitTestOnScroll = false;
+      while (samples.length && now - samples[0].time >= fadeDuration) {
+        samples.shift();
+        trailDirty = true;
       }
-
-      const activeSamples = samples.filter(({ time }) => now - time < fadeDuration);
-      if (activeSamples.length !== samples.length) trailDirty = true;
-      samples = activeSamples;
       if (samples.length < 2) {
         trail.style.visibility = "hidden";
         return;
       }
 
       trail.style.visibility = "visible";
-      for (let index = 0; index < trailSize; index++) {
+      for (let index = 0; index < Math.max(samples.length, renderedSamples); index++) {
         const sample = samples[index];
         const opacity = sample ? Math.max(0, 1 - (now - sample.time) / fadeDuration) ** 2 : 0;
         const star = stars[index];
@@ -68,6 +66,7 @@ export default function ConstellationCursor() {
         segment.setAttribute("opacity", String(.65 * opacity));
       }
 
+      renderedSamples = samples.length;
       trailDirty = false;
       queueDraw();
     };
@@ -77,45 +76,48 @@ export default function ConstellationCursor() {
     };
 
     const hide = () => {
+      if (!visible) return;
+      visible = false;
+      interactive = false;
       position = undefined;
-      hitTestOnScroll = false;
       cursor.removeAttribute("data-visible");
       cursor.removeAttribute("data-interactive");
+      window.cancelAnimationFrame(frame);
+      frame = 0;
       clearTrail();
     };
 
     const move = (event: PointerEvent) => {
-      if (!enabled.matches || event.pointerType !== "mouse") {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!enabled.matches || event.pointerType !== "mouse" || (target?.closest("dialog") ?? null) !== owner) {
         hide();
         return;
       }
       const next = { x: event.clientX, y: event.clientY };
       const last = samples[samples.length - 1];
       const distance = last ? Math.hypot(next.x - last.x, next.y - last.y) : Infinity;
-      if (distance > 140) clearTrail();
+      if (last && distance > 140) clearTrail();
       if (event.buttons === 0 && distance >= 14) {
         samples.push({ ...next, time: performance.now() });
         if (samples.length > trailSize) samples.shift();
       }
       position = next;
       cursor.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
-      cursor.toggleAttribute("data-visible", true);
-      const target = event.target;
-      cursor.toggleAttribute("data-interactive", target instanceof Element && Boolean(target.closest(targetSelector)));
-      hitTestOnScroll = false;
+      if (!visible) {
+        visible = true;
+        cursor.setAttribute("data-visible", "");
+      }
+      const nextInteractive = Boolean(target?.closest(targetSelector));
+      if (nextInteractive !== interactive) {
+        interactive = nextInteractive;
+        cursor.toggleAttribute("data-interactive", interactive);
+      }
       trailDirty = true;
       if (samples.length > 1) queueDraw();
     };
 
-    const scroll = () => {
-      if (!position) return;
-      hitTestOnScroll = true;
-      queueDraw();
-    };
-
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", clearTrail, { passive: true });
-    window.addEventListener("scroll", scroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", hide);
     window.addEventListener("blur", hide);
     enabled.addEventListener("change", hide);
@@ -123,7 +125,6 @@ export default function ConstellationCursor() {
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", clearTrail);
-      window.removeEventListener("scroll", scroll);
       document.documentElement.removeEventListener("pointerleave", hide);
       window.removeEventListener("blur", hide);
       enabled.removeEventListener("change", hide);
@@ -133,7 +134,7 @@ export default function ConstellationCursor() {
 
   return (
     <>
-      <svg ref={trailRef} className="constellation-pointer-trail" aria-hidden="true" focusable="false">
+      <svg ref={trailRef} className="constellation-pointer-trail" style={{ visibility: "hidden" }} aria-hidden="true" focusable="false">
         {Array.from({ length: trailSize }, (_, index) => (
           <line key={index} stroke="currentColor" strokeWidth=".8" strokeLinecap="round" opacity="0" />
         ))}
