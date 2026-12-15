@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { RoomLighting } from "@/App";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import type { PackTheBagContext } from "./PackTheBag";
 import OnRepeat from "./OnRepeat";
 
@@ -59,7 +59,8 @@ const stand = [
 const cable = "440.575,152.425 453,155 463,159 473,162 502,162 531,156 551,144 573,122 598,109 623,104 639,105";
 // Keep the headphones and tower details aligned with their outlines.
 const groups = [
-  { lines: outlines.slice(0, 9), detail: false },
+  { lines: outlines.slice(0, 6), detail: false },
+  { lines: outlines.slice(6, 9), detail: false, books: true },
   { lines: stand, detail: false, transform: headphonesTransform },
   { lines: outlines.slice(9, 15), detail: false, headphones: true, transform: headphonesTransform },
   { lines: outlines.slice(15), detail: false, transform: towerTransform },
@@ -98,11 +99,11 @@ const BackpackSketch = () => {
         <path d="M365 36 418 30V154L363 162Z" transform={towerTransform}
           fill="var(--room-walnut)" fillOpacity=".16" />
       </g>
-      {groups.map(({ lines, detail, transform, accent, headphones }, groupIndex) => {
+      {groups.map(({ lines, detail, transform, accent, headphones, books }, groupIndex) => {
         const nodes = [...new Set(lines.flatMap((points) => points.split(" ")))];
 
         return (
-          <g key={groupIndex} transform={transform} className={headphones ? "headphones-art" : transform === towerTransform ? "tower-art" : groupIndex === 0 ? "backpack-art" : undefined}>
+          <g key={groupIndex} transform={transform} className={books ? "books-art" : headphones ? "headphones-art" : transform === towerTransform ? "tower-art" : groupIndex === 0 ? "backpack-art" : undefined}>
             {lines.map((points, index) => (
               <polyline
                 key={points}
@@ -162,6 +163,10 @@ const BackpackSketch = () => {
         className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "2.33s" } as CSSProperties} />
       <circle cx="392" cy="118" r="2.3" transform={towerTransform} fill="rgb(var(--accent))"
         className="constellation-idle-cue constellation-follow-up" style={{ "--delay": "0.58s" } as CSSProperties} />
+      <g fill="rgb(var(--accent))" style={{ "--delay": "1.7s" } as CSSProperties}>
+        <circle cx="155" cy="128" r="2.4" className="constellation-idle-cue" />
+        <circle cx="190" cy="154" r="2.2" className="constellation-idle-cue constellation-follow-up" />
+      </g>
       <circle data-cable-end cx="639" cy="105" r="1" opacity="0" />
     </svg>
     <TowerSwitch />
@@ -169,6 +174,9 @@ const BackpackSketch = () => {
       <span className="hidden [@media(hover:hover)]:inline">{puzzleSolved ? "Puzzle solved today" : "Click to pack the bag"}</span>
       <span className="[@media(hover:hover)]:hidden">{puzzleSolved ? "Puzzle solved today" : "Tap to pack the bag"}</span>
     </button>
+    <Link to="/experience" viewTransition className="books-link">
+      <span>View experience</span>
+    </Link>
     <OnRepeat />
   </div>
   );

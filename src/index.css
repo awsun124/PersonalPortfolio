@@ -669,7 +669,14 @@ html:active-view-transition {
   border-radius: 8px;
 }
 
-.pack-trigger span {
+.books-link {
+  position: absolute;
+  inset: 69% 72% 4% 8.4%;
+  border-radius: 4px;
+}
+
+.pack-trigger span,
+.books-link span {
   position: absolute;
   left: 50%;
   bottom: 100%;
@@ -686,14 +693,15 @@ html:active-view-transition {
   opacity: 0;
 }
 
-.pack-trigger:is(:hover, :focus-visible) span { opacity: 1; }
+:is(.pack-trigger, .books-link):is(:hover, :focus-visible) span { opacity: 1; }
 
-.headphones-scene:has(.pack-trigger:is(:hover, :focus-visible)) .backpack-art {
+.headphones-scene:has(.pack-trigger:is(:hover, :focus-visible)) .backpack-art,
+.headphones-scene:has(.books-link:is(:hover, :focus-visible)) .books-art {
   color: rgb(var(--accent));
 }
 
 @media (hover: none) {
-  .pack-trigger span { opacity: 1; }
+  :is(.pack-trigger, .books-link) span { opacity: 1; }
 }
 
 .pack-dialog {
